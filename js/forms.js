@@ -64,8 +64,10 @@ function findActivity(id) {
   return state.trip.activities.find((a) => a.id === id)
 }
 
-function activityForm(id, date) {
+function activityForm(id, date, slot) {
   const a = findActivity(id) || {
+    start: slot?.start,
+    end: slot?.end,
     date: date || state.date || state.trip.start,
     category: state.category || "Sightseeing",
     cost: 0
@@ -143,6 +145,7 @@ function saveActivity(a, id) {
   else t.activities.push({ ...a, id: String(Date.now()) })
   if (state.date) state.date = a.date
   if (state.category) state.category = a.category
+  state.planDate = a.date
 }
 
 function saveTrip(data, id) {
@@ -163,7 +166,10 @@ function saveTrip(data, id) {
     state.trips.push(t)
   }
   state.date = ""
-  if (t === state.trip) resetConverter()
+  if (t === state.trip) {
+    state.planDate = t.start
+    resetConverter()
+  }
 }
 
 function submitModal(form) {

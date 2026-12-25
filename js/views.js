@@ -65,8 +65,8 @@ function options(list, selected, placeholder) {
 }
 
 function photo(c) {
-  const photos = { 2988507: "paris.png", 1850147: "tokyo.jpg", 2643743: "london.jpg", 5128581: "nyc.jpg" }
-  return "assets/" + (photos[c.id] || "travel.jpg")
+  const posters = { 2988507: "paris", 1850147: "tokyo", 2643743: "london", 5128581: "nyc" }
+  return "assets/" + (posters[c.id] || "travel") + ".webp"
 }
 
 function placeName(c) {
@@ -103,14 +103,14 @@ function sidebar() {
         )
         .join("") || "<p>Tap a heart to keep a city here.</p>"
     }</div>
-    <img class="art" src="assets/mountains.png" alt="">`
+    <img class="art" src="assets/rail.webp" alt="">`
 }
 
 function header() {
   byId("header").innerHTML = `${tool("menu", "Menu", "menu")}
     ${searchBox("global", "Search destinations...")}
     <div class="actions">
-      <button data-action="details" class="indicator">${icon("map-pin")}<span>${esc(city().name)}</span></button>
+      <button data-action="details" class="indicator" aria-label="Current destination and map">${icon("map-pin")}<span>${esc(city().name)}</span></button>
       ${button("nav", "Compare", "git-compare-arrows", "compare", "shortcut")}
       ${button("nav", "Saved trips", "bookmark", "saved", "shortcut")}
       <span class="separator"></span>
@@ -123,14 +123,22 @@ function header() {
 function hero() {
   const c = city()
   const favorite = state.favorites.some((f) => f.id === c.id)
-  return `<section class="hero" style="background-image:url('${photo(c)}')">
-    <div class="row">
-      <div>
-        <div class="title"><h1><button data-action="details" title="Destination details">${placeName(c)}</button></h1>
-        <button class="heart" data-action="heart" aria-pressed="${favorite}" aria-label="Favourite destination">${icon("heart")}</button></div>
-        <div class="date">${icon("clock")}<span id="clock">${localTime(c)}</span> <i></i> <span id="today">${localTime(c, true)}</span></div>
+  const size = c.name.length > 12 ? "long-name" : c.name.length > 6 ? "medium-name" : ""
+  return `<section class="hero">
+    <div class="postcard ${size}" style="background-image:url('${photo(c)}')">
+      <div class="poster-title">
+        <span class="greeting">Greetings from</span>
+        <h1><button data-action="details" title="Destination details">${esc(c.name)}</button></h1>
+        <button class="country" data-action="details">${icon("map-pin")}${esc(c.country || c.admin1 || c.timezone)}</button>
+        <div class="date">${icon("clock")}<span id="clock">${localTime(c)}</span><i></i><span id="today">${localTime(c, true)}</span></div>
       </div>
-      ${button("trip", state.trip.id ? "Edit trip" : "Save trip", state.trip.id ? "pencil" : "bookmark", "", "save")}
+      <div class="postmark" aria-hidden="true">
+        <span>NextHalt</span>${icon("plane")}<span>${esc(c.country_code || "★")}</span>
+      </div>
+      <div class="post-actions">
+        <button class="heart" data-action="heart" aria-pressed="${favorite}" aria-label="Favourite destination">${icon("heart")}</button>
+        ${button("trip", state.trip.id ? "Edit trip" : "Save trip", state.trip.id ? "pencil" : "bookmark", "", "save")}
+      </div>
     </div>
     <div id="weather">${weatherCard()}</div>
   </section>`
@@ -209,17 +217,37 @@ function activityCard(a, full) {
   return `<article class="activity" draggable="${full}" data-activity="${esc(a.id)}">
     ${full ? icon("grip-vertical") : ""}
     <button class="activity-body" data-action="detailActivity" data-id="${esc(a.id)}">
+      <span class="time-slot">${esc(a.start)}<small>${esc(a.end)}</small></span>
       <span class="badge ${a.category}">${icon(categories[a.category])}</span>
-      <span><strong>${esc(a.title)}</strong><small>${esc(a.start)} – ${esc(a.end)} · ${esc(a.location)}</small></span>
+      <span class="activity-title"><strong>${esc(a.title)}</strong><small>${esc(a.location)}</small></span>
       <b>${money(a.cost)}</b></button>
     ${full ? tool("activity", "Edit activity", "pencil", a.id) + tool("deleteActivity", "Delete activity", "trash-2", a.id) : tool("detailActivity", "View activity", "chevron-right", a.id)}
     </article>`
 }
 
+// Show up to five trip dates. Move the window along for longer journeys.
+function dayTabs() {
+  const t = state.trip
+  const length = 1 + (Date.parse(t.end) - Date.parse(t.start)) / 86400000
+  const selected = (Date.parse(state.planDate) - Date.parse(t.start)) / 86400000
+  const first = Math.max(0, Math.min(selected - 2, length - 5))
+  let tabs = ""
+  if (first > 0) tabs += tool("planDate", "Earlier days", "chevron-right", shiftDate(t.start, first - 1))
+  for (let i = first; i < Math.min(first + 5, length); i++) {
+    const date = shiftDate(t.start, i)
+    tabs += `<button data-action="planDate" data-id="${date}" aria-pressed="${date === state.planDate}">
+      Day ${i + 1}<small>${pretty(date, { month: "short", day: "numeric" })}</small></button>`
+  }
+  if (first + 5 < length)
+    tabs += tool("planDate", "Later days", "chevron-right", shiftDate(t.start, first + 5))
+  return `<div class="day-tabs">${tabs}</div>`
+}
+
 function itinerary(full = false) {
-  const activities = state.trip.activities.filter(
-    (a) =>
-      !full || ((!state.date || state.date === a.date) && (!state.category || state.category === a.category))
+  const activities = state.trip.activities.filter((a) =>
+    full
+      ? (!state.date || state.date === a.date) && (!state.category || state.category === a.category)
+      : a.date === state.planDate
   )
   activities.sort(
     (a, b) =>
@@ -227,13 +255,15 @@ function itinerary(full = false) {
       (full && state.order === "late" ? b.start.localeCompare(a.start) : a.start.localeCompare(b.start))
   )
   const dates = [...new Set(activities.map((a) => a.date))]
-  const groups = (full ? dates : dates.slice(0, 1))
+  const groups = dates
     .map((date) => {
       const day = activities.filter((a) => a.date === date)
       const number = 1 + (Date.parse(date) - Date.parse(state.trip.start)) / 86400000
-      return `<div class="group"><div class="row"><b>Day ${number} <span>· ${pretty(date, { weekday: "short", month: "short", day: "numeric" })}</span></b>
-      <span>${day.length} ${day.length === 1 ? "activity" : "activities"} · ${money(cost(day))}</span></div>
-      ${day.map((a) => activityCard(a, full)).join("")}</div>`
+      const totals = `${day.length} ${day.length === 1 ? "activity" : "activities"} · ${money(cost(day))}`
+      return `<div class="group">
+      ${full ? `<div class="row"><b>Day ${number} · ${pretty(date)}</b><span>${totals}</span></div>` : ""}
+      ${day.map((a) => activityCard(a, full)).join("")}
+      ${full ? "" : `<small class="day-total">${totals}</small>`}</div>`
     })
     .join("")
   return `<section class="panel timeline"><div class="row wrap">
@@ -247,9 +277,9 @@ function itinerary(full = false) {
     <label>Sort by<select id="order"><option value="early">Earliest first</option>
     <option value="late" ${state.order === "late" ? "selected" : ""}>Latest first</option></select></label>
     ${button("clear", "Reset", "", "", "link")}</div>`
-        : ""
+        : dayTabs()
     }
-    ${groups || '<p class="empty">No activities here yet. Add one to start planning.</p>'}
+    ${groups || '<p class="empty">No activities for this selection. Add one to start planning.</p>'}
     ${
       full
         ? '<p class="caption">Drag an activity onto another on the same day to swap their time slots.</p>'
@@ -265,7 +295,8 @@ function savedView() {
           (t) => `<section class="panel trip">
       <img src="${photo(t.cities[0])}" alt="">
       <h2>${esc(t.name)}</h2><p>${t.cities.map((c) => esc(c.name)).join(" → ")}</p>
-      <p>${pretty(t.start)} – ${pretty(t.end)}</p>
+      <div class="ticket-dates"><span><small>Departs</small>${pretty(t.start)}</span>
+        ${icon("plane")}<span><small>Returns</small>${pretty(t.end)}</span></div>
       <p>${t.activities.length} activities · ${money(t.budget, t.currency)} budget</p>
       <div class="buttons">${button("open", "Open trip", "", t.id, "primary")}
         ${tool("trip", "Edit trip", "pencil", t.id)}${tool("duplicate", "Duplicate trip", "copy", t.id)}
@@ -294,6 +325,28 @@ function exploreView() {
     <section class="panel">${heading("map-pin", city().name)}${destinationInfo(city())}${button("details", "View map", "map")}</section>`
 }
 
+// Both cities use the same left and right endpoints, even in Fahrenheit.
+function temperatureRanges(daily) {
+  const values = []
+  state.compare.forEach(({ weather }) => {
+    if (weather.daily) values.push(...weather.daily.temperature_2m_min, ...weather.daily.temperature_2m_max)
+  })
+  const min = Math.min(...values)
+  const span = Math.max(...values) - min || 1
+  return daily.time
+    .map((date, j) => {
+      const low = daily.temperature_2m_min[j]
+      const high = daily.temperature_2m_max[j]
+      const left = (100 * (low - min)) / span
+      const width = (100 * (high - low)) / span
+      return `<div class="range">
+      <b>${pretty(date, { weekday: "short" })}</b><span>${temp(low)}</span>
+      <div aria-hidden="true"><i style="left:${left}%;width:${width}%"></i></div>
+      <strong>${temp(high)}</strong></div>`
+    })
+    .join("")
+}
+
 function compareCard(i) {
   const { city: c, weather: w, rate: r } = state.compare[i]
   let weather = loading("Loading weather…")
@@ -302,12 +355,7 @@ function compareCard(i) {
     weather = `<div class="now">${weatherIcon(w.current.weather_code)}
       <b>${temp(w.current.temperature_2m)}${state.unit} · ${condition(w.current.weather_code)[0]}</b></div>
     <p>Rain chance today · ${rain(w.daily.precipitation_probability_max[0])}</p>
-    <h3>7-day highs and lows</h3><dl>${w.daily.time
-      .map(
-        (date, j) =>
-          `<dt>${pretty(date, { weekday: "long" })}</dt><dd>${temp(w.daily.temperature_2m_max[j])} / ${temp(w.daily.temperature_2m_min[j])}</dd>`
-      )
-      .join("")}</dl>`
+    <h3>7-day lows and highs · °${state.unit}</h3><div>${temperatureRanges(w.daily)}</div>`
   let rate = loading("Loading rate…")
   if (r.error) rate = retry(r.error, "compareRate", i)
   else if (r.value)
@@ -316,8 +364,11 @@ function compareCard(i) {
     ${weather}${destinationInfo(c)}<h3>Trip budget equivalent</h3>${rate}`
 }
 
-function updateCompare(i) {
-  if (byId("compare" + i)) byId("compare" + i).innerHTML = compareCard(i)
+function updateCompare() {
+  // Refresh both scales without disturbing either search input.
+  state.compare.forEach((item, i) => {
+    if (byId("compare" + i)) byId("compare" + i).innerHTML = compareCard(i)
+  })
 }
 
 function compareView() {
@@ -332,11 +383,17 @@ function compareView() {
 }
 
 function dashboard() {
-  return `${hero()}<section id="forecast" class="panel">${forecast()}</section>
-    <div class="columns"><div class="stack">${itinerary()}
+  return `${hero()}
+    <div class="columns"><div class="stack"><div id="plan">${itinerary()}</div>
+      ${budgetCard()}
       <section class="panel">${heading("map-pin", "Destination details")}${destinationInfo(city())}
       ${button("details", "View map", "map")}</section></div>
-      <div class="stack">${budgetCard()}${converter()}</div></div>`
+      <div class="stack"><section id="forecast" class="panel">${forecast()}</section>${converter()}</div></div>`
+}
+
+function updatePlan() {
+  byId("plan").innerHTML = itinerary()
+  byId("forecast").innerHTML = forecast()
 }
 
 function render() {

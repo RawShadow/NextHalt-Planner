@@ -72,18 +72,24 @@ function isoDate(date) {
 }
 
 function newTrip(city) {
+  // Match the city's calendar day, including near midnight.
+  const today = new Date().toLocaleDateString("sv-SE", { timeZone: city.timezone })
   return {
     id: "",
     name: city.name + " getaway",
     cities: [city],
     notes: "",
     created: isoDate(new Date()),
-    start: isoDate(new Date()),
-    end: isoDate(new Date(Date.now() + 4 * 86400000)),
+    start: today,
+    end: shiftDate(today, 4),
     budget: 50000,
     currency: "INR",
     activities: []
   }
+}
+
+function shiftDate(date, days) {
+  return isoDate(new Date(Date.parse(date) + days * 86400000))
 }
 
 // An editable example for a first visit. It stays a draft until Save trip.
@@ -150,6 +156,7 @@ const state = {
   theme: "light",
   unit: "C",
   date: "",
+  planDate: "",
   category: "",
   order: "early",
   modal: "",
