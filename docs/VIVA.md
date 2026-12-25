@@ -69,6 +69,7 @@ Open DevTools → Network → Fetch/XHR. Type “Paris” and choose France.
 ### Two-minute demo order
 
 - Search Paris, select France, show the clock, weather and a forecast day.
+- Choose Day 2 in the timetable. Show the highlighted forecast. Click **Outdoor time** and then **Use this time** to prefill an activity.
 - Enter an INR amount and convert it to EUR. Point out the rate date.
 - Save the trip and add a free time slot. Try a conflicting activity to demonstrate validation.
 - Edit a cost and show the progress bar changing. Filter by category.
@@ -83,3 +84,15 @@ Open DevTools → Network → Fetch/XHR. Type “Paris” and choose France.
 - **How does the local clock work?** The browser formats the current time using the destination's time zone. A timer refreshes it every 15 seconds.
 - **Why can Paris show rain and a low percentage?** The current weather code describes conditions now. The percentage is a separate daily forecast field.
 - **Which parts go beyond the basic syllabus?** Browser storage, request cancellation, native dialogs, date formatting, file export, maps and drag events. Learn the main flow first. Each of these features is isolated in a short function or listener.
+
+### How to explain the redesigned screens
+
+**Why does a day button change two sections?** The button holds an ISO date in its `data-id`. One click listener copies that date into `state.planDate`. The itinerary filters activities by that date. The forecast checks for the same date and CSS highlights the match. Trips can last longer than a week, so some trip dates have no forecast.
+
+**How does Outdoor time work?** Find `drySlot` in `js/weather.js`. A loop checks two-hour windows beginning on the hour from 08:00 through 16:00 in the destination's time zone. It skips past hours, missing observations and activities that would overlap. For each remaining window, `Math.max` picks the higher hourly rain probability. The smallest such value wins, with the earliest window winning a tie.
+
+Try it on paper. Three consecutive hours have rain chances of 40%, 10% and 20%. The first pair scores 40 and the second pair scores 20. The app chooses the second pair. This score compares the hourly forecasts. It cannot tell us the probability of rain over the full two hours.
+
+**How do the temperature bars work?** In `temperatureRanges`, the smallest low across both cities marks the left edge and the largest high marks the right. A bar's left offset and width are simple percentages. On a scale from 10 to 30 degrees, a 15 to 25 degree day starts at 25% and spans 50%. Changing the display unit keeps those proportions.
+
+**How is the postcard built?** The picture is a local WebP background. The destination name, clock, buttons and forecast are HTML. CSS controls typography, spacing, rounded ticket cutouts and the postmark. The images do not determine the weather.

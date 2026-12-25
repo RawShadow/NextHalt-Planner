@@ -38,6 +38,7 @@ function navigate(view) {
 
 function openTrip(trip, stop = 0) {
   state.trip = trip
+  state.planDate = trip.start
   state.stop = stop
   state.weather = { loading: true }
   state.rate = { loading: true }
@@ -136,7 +137,15 @@ document.addEventListener("click", (event) => {
   if (action === "compareWeather") loadWeather(Number(id))
   if (action === "compareRate") loadRate(Number(id))
   if (action === "day") showDay(Number(id))
-  if (action === "addDay") activityForm("", id)
+  if (action === "planDate") {
+    state.planDate = id
+    const fromForecast = byId("dialog").open
+    if (fromForecast) byId("dialog").close()
+    updatePlan()
+    document.querySelector('.day-tabs [aria-pressed="true"]').focus({ preventScroll: true })
+    if (fromForecast && window.innerWidth <= 760) byId("plan").scrollIntoView({ block: "start" })
+  }
+  if (action === "addDay") activityForm("", id, drySlot(id))
   if (action === "details") destinationDetails()
   if (action === "heart") favorite()
   if (action === "favoriteCity") visit(state.favorites[id])
@@ -154,7 +163,7 @@ document.addEventListener("click", (event) => {
     convert()
   }
   if (action === "editBudget") budgetForm()
-  if (action === "activity") activityForm(id)
+  if (action === "activity") activityForm(id, state.view === "dashboard" ? state.planDate : state.date)
   if (action === "detailActivity") activityDetails(id)
   if (action === "deleteActivity") confirmDelete(id, true)
   if (action === "removeActivity") {

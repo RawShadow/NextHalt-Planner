@@ -86,27 +86,63 @@ function units() {
 function forecast() {
   const w = state.weather
   let days = ""
+  let shortcut = ""
   if (w.loading) days = loading("Loading the seven-day forecast…")
   else if (w.error) days = retry("Forecast unavailable.", "weather")
   else {
     const d = w.daily
+    const selected = d.time.indexOf(state.planDate)
+    if (selected !== -1) {
+      const day = pretty(state.planDate, { month: "short", day: "numeric" })
+      shortcut = button("day", "Outdoor time for " + day, "cloud-sun", selected, "link outdoor")
+    } else {
+      shortcut = '<small class="outdoor">This trip day falls outside the current forecast.</small>'
+    }
     days = `<div class="days">${d.time
       .map(
         (date, i) => `
-      <button class="day" data-action="day" data-id="${i}" title="${condition(d.weather_code[i])[0]} · ${pretty(date)}">
+      <button class="day" data-action="day" data-id="${i}" aria-pressed="${date === state.planDate}" title="${condition(d.weather_code[i])[0]} · ${pretty(date)}">
         <b>${i === 0 ? "Today" : pretty(date, { weekday: "short" })}</b>
         ${weatherIcon(d.weather_code[i])}
-        <span><strong>${temp(d.temperature_2m_max[i])}</strong> ${temp(d.temperature_2m_min[i])}</span>
+        <span class="condition">${condition(d.weather_code[i])[0]}</span>
         <small>${icon("droplet")} ${rain(d.precipitation_probability_max[i])}</small>
+        <span class="temps"><strong>${temp(d.temperature_2m_max[i])}</strong> ${temp(d.temperature_2m_min[i])}</span>
       </button>`
       )
       .join("")}</div>`
   }
-  return `<div class="row">${heading("calendar-days", "7-day forecast")}${units()}</div>${days}`
+  return `<div class="row">${heading("calendar-days", "7-day forecast")}${units()}</div>${days}${shortcut}`
+}
+
+// Compare the higher rain probability of each pair of consecutive hours.
+// Skip past hours, missing data and slots already in the itinerary.
+function drySlot(date) {
+  const hourly = state.weather.hourly
+  if (!hourly?.time || !hourly.precipitation_probability) return
+  const today = new Date().toLocaleDateString("sv-SE", { timeZone: city().timezone })
+  const now = new Date().toLocaleTimeString("en-GB", { timeZone: city().timezone })
+  const activities = state.trip.activities.filter((a) => a.date === date)
+  let best
+  for (let hour = 8; hour <= 16; hour++) {
+    const start = String(hour).padStart(2, "0") + ":00"
+    const end = hour + 2 + ":00"
+    if (date < today || (date === today && start <= now)) continue
+    if (activities.some((a) => a.start < end && a.end > start)) continue
+    const index = hourly.time.indexOf(date + "T" + start)
+    const first = hourly.precipitation_probability[index]
+    const second = hourly.precipitation_probability[index + 1]
+    if (first == null || second == null) continue
+    const chance = Math.max(first, second)
+    if (!best || chance < best.chance) best = { start, end, chance }
+  }
+  return best
 }
 
 function showDay(i) {
   const d = state.weather.daily
+  const date = d.time[i]
+  const slot = drySlot(date)
+  const inTrip = date >= state.trip.start && date <= state.trip.end
   const code = d.weather_code[i]
   let tip = "A good day for a walking tour. Take water and sun protection."
   if (code >= 45 || d.precipitation_probability_max[i] >= 40)
@@ -118,6 +154,15 @@ function showDay(i) {
     <div class="now">${weatherIcon(code)} ${condition(code)[0]}</div>
     <p>High ${temp(d.temperature_2m_max[i])} · Low ${temp(d.temperature_2m_min[i])} · Rain ${rain(d.precipitation_probability_max[i])}</p>
     <p>Sunrise ${daylight(d.sunrise[i])} · Sunset ${daylight(d.sunset[i])}</p><p class="hint">${tip}</p>
-    ${button("addDay", "Add activity", "plus", d.time[i], "primary")}`
+    ${
+      slot
+        ? `<h3>Lowest rain chance · 8 am to 6 pm</h3>
+      <p><b>${slot.start} – ${slot.end}</b> is free. The highest hourly rain chance in that slot is ${slot.chance}%.</p>`
+        : "<p>No two-hour daytime slot available with forecast data.</p>"
+    }
+    <div class="buttons wrap">
+      ${inTrip ? button("planDate", "View this day", "calendar-days", date) : ""}
+      ${button("addDay", slot ? "Use this time" : "Add activity", "plus", date, "primary")}
+    </div>`
   )
 }

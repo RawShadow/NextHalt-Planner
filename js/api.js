@@ -39,6 +39,7 @@ function loadWeather(index = -1) {
   const c = comparing ? target.city : city()
   const url =
     `https://api.open-meteo.com/v1/forecast?latitude=${c.latitude}&longitude=${c.longitude}` +
+    (comparing ? "" : "&hourly=precipitation_probability") +
     "&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m" +
     "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&timezone=auto&forecast_days=7"
   target.weather = { loading: true }
@@ -51,7 +52,7 @@ function loadWeather(index = -1) {
 }
 
 function updateWeather(index) {
-  if (index !== -1) return updateCompare(index)
+  if (index !== -1) return updateCompare()
   if (state.view === "dashboard") {
     byId("weather").innerHTML = weatherCard()
     byId("forecast").innerHTML = forecast()
@@ -82,7 +83,7 @@ function loadRate(index = -1) {
   if (from === to) {
     cancelRequest("rate" + index)
     target.rate = { value: 1, from, to }
-    return updateCompare(index)
+    return updateCompare()
   }
   target.rate = { loading: true }
   updateRate(index)
@@ -95,7 +96,7 @@ function loadRate(index = -1) {
 }
 
 function updateRate(index = -1) {
-  if (index !== -1) return updateCompare(index)
+  if (index !== -1) return updateCompare()
   if (!byId("conversion")) return
   byId("convert").disabled = Boolean(state.rate.loading)
   byId("conversion").innerHTML = conversionResult()

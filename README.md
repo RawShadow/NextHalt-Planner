@@ -18,6 +18,7 @@ The first visit opens an editable five-day Paris draft with sample activities an
 
 - Search for a destination and choose a matching city, region and country. Press `/` for global search and Escape to dismiss results.
 - See current temperature, apparent temperature, condition, wind, humidity, precipitation probability, sunrise and sunset. Switch between Celsius and Fahrenheit. Open a forecast day for its details and an activity shortcut.
+- Choose a trip day to see its schedule and highlight the matching forecast. **Outdoor time** looks for an available two-hour window between 08:00 and 18:00 local time. **Use this time** fills the date and hours without saving an activity until you confirm.
 - Click the city heading to see the map, local clock, time zone, coordinates, population and region.
 - Set a trip budget and convert amounts between supported currencies. See the rate and its publication date.
 - Save a trip with dates, name, activities, stops and notes. Open, rename, reschedule, duplicate or delete it. Edits to an open saved trip persist automatically.
@@ -29,7 +30,7 @@ The first visit opens an editable five-day Paris draft with sample activities an
 
 | Feature | Where to try it |
 | --- | --- |
-| Destination comparison | Compare two cities with independent weather, local times, daily highs/lows and converted budgets. |
+| Destination comparison | Compare two cities with independent weather, local times, temperature ranges on one scale and converted budgets. |
 | Debounce and request cancellation | Type quickly in a search field. The app waits 350 ms and cancels the previous search. |
 | Conflict detection | Try overlapping two activities on the same date. |
 | Multiple destinations | In Itinerary, add a stop and click its name to switch dashboards. |
@@ -47,7 +48,7 @@ The first visit opens an editable five-day Paris draft with sample activities an
 | Source | Use |
 | --- | --- |
 | [Open-Meteo Geocoding](https://open-meteo.com/en/docs/geocoding-api) and [GeoNames](https://www.geonames.org/) | City search, region, country code, coordinates, population and time zone |
-| [Open-Meteo Forecast](https://open-meteo.com/en/docs) | Current conditions and seven local forecast days |
+| [Open-Meteo Forecast](https://open-meteo.com/en/docs) | Current conditions, hourly rain probability and seven local forecast days |
 | [Frankfurter](https://frankfurter.dev/) | Latest reference exchange rates using the v1 endpoint |
 | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) | Map embed and map link |
 
@@ -59,13 +60,13 @@ Open-Meteo and GeoNames data are credited under [CC BY 4.0](https://creativecomm
 - **Asynchronous JavaScript** — `request` awaits `fetch` and JSON parsing, checks the HTTP status and catches failures. Weather and rate requests start independently. Each result updates its own panel. An AbortController cancels outdated requests and a 12-second timeout prevents permanent loading.
 - **Storage** — `js/state.js` keeps one state object. `save` converts trips, drafts, active selection, favourites, theme and unit to JSON under `nextHalt`. `restore` checks the stored shapes and recovers valid entries. Live weather and rates are requested again. No trip details are uploaded to a database.
 - **Validation** — `js/forms.js` checks required fields, numeric amounts, dates, start/end times and activity conflicts. The converter rejects identical or missing currencies. Invalid submissions leave the modal open with feedback. Dates outside the plan extend it when adding an activity. Editing a trip's start date shifts its activities together.
-- **Responsive layout** — CSS Grid and Flexbox place itinerary and budget side by side on desktop. On narrow screens the menu collapses, cards stack, forecast days scroll horizontally and dialogs scroll within the viewport.
+- **Responsive layout** — CSS Grid and Flexbox place the itinerary and forecast side by side on desktop. On narrow screens the menu collapses, cards stack, forecast days scroll horizontally and dialogs scroll within the viewport.
 
 ## Screenshots
 
 ![Paris dashboard](docs/dashboard.png)
 
-[Destination comparison](docs/comparison.png) · [Mobile dashboard](docs/mobile.png)
+[Destination comparison](docs/comparison.png) · [Mobile dashboard](docs/mobile.png) · [Outdoor time](docs/time.png) · [Dark mode](docs/dark.png)
 
 ## Known limitations
 
@@ -73,8 +74,9 @@ Open-Meteo and GeoNames data are credited under [CC BY 4.0](https://creativecomm
 - The budget uses estimates in a single currency. Changing the budget currency relabels existing costs. Use the converter separately to calculate new values. The latest rate can be from an earlier business day. Locations without a recognised supported currency default to USD.
 - A trip shares one itinerary across stops. Use the location field for the stop. Activities cannot cross midnight. Split an overnight plan into separate dates.
 - Browser storage is local to this device, profile and site. Clearing site data removes plans. JSON export is one-way. Avoid entering private information on a shared computer.
-- Four featured cities have dedicated pictures. Other destinations use a general travel banner.
+- Four featured cities have dedicated illustrations. Other destinations use an illustrated mountain journey.
+- The outdoor suggestion compares hourly rain probabilities for the selected city. It skips booked times and past hours. It cannot guarantee dry weather or account for travel time between activities.
 
 ## Future improvements
 
-Add JSON import, allow separate actual and estimated spending, assign activities to individual stops and add city-specific photographs for more destinations.
+Add JSON import, allow separate actual and estimated spending, assign activities to individual stops and add illustrated posters for more destinations.
