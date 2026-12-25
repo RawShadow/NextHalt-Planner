@@ -19,7 +19,11 @@ async function request(slot, url, message, finished) {
   const timer = setTimeout(() => controller.abort(), 12000)
   let data
   try {
-    const response = await fetch(url, { signal: controller.signal })
+    const headers = {}
+    if (slot.startsWith("photo")) {
+      headers["Api-User-Agent"] = "NextHalt/1.0 (https://rawshadow.github.io/NextHalt-Planner/)"
+    }
+    const response = await fetch(url, { signal: controller.signal, headers })
     if (!response.ok) throw Error("Request failed")
     data = await response.json()
   } catch {
@@ -30,7 +34,8 @@ async function request(slot, url, message, finished) {
   if (state.requests[slot] !== controller) return
   delete state.requests[slot]
   updateSpinner()
-  finished(data)
+  if (finished) finished(data)
+  return data
 }
 
 function loadWeather(index = -1) {

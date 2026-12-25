@@ -96,3 +96,7 @@ Try it on paper. Three consecutive hours have rain chances of 40%, 10% and 20%. 
 **How do the temperature bars work?** In `temperatureRanges`, the smallest low across both cities marks the left edge and the largest high marks the right. A bar's left offset and width are simple percentages. On a scale from 10 to 30 degrees, a 15 to 25 degree day starts at 25% and spans 50%. Changing the display unit keeps those proportions.
 
 **How is the postcard built?** The picture is a local WebP background. The destination name, clock, buttons and forecast are HTML. CSS controls typography, spacing, rounded ticket cutouts and the postmark. The images do not determine the weather.
+
+**How does the photo change when I search?** Try Mumbai. In `js/posters.js`, `cityImage` sends the city name and possible region names to Wikipedia. The `find` callback checks that both latitude and longitude are within 0.15 degrees of the selected result. If no suitable photo matches, it tries Wikivoyage. A second lookup gets the image URL, creator and licence.
+
+**Why use a city ID?** The browser can receive a reply after you switch destinations. `displayPosters` reads each element's `data-poster` value and uses the picture saved under that ID. A slow response for Mumbai cannot replace the Jaipur poster. The same picture works for favourites and saved trips. If the API fails, the local illustration stays visible. The remainder operator in `c.id % 3` picks a consistent backup.

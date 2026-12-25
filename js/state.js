@@ -166,6 +166,7 @@ const state = {
   compare: [],
   search: {},
   requests: {},
+  posters: {},
   storageError: "",
   converter: {}
 }

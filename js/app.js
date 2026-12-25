@@ -131,6 +131,7 @@ document.addEventListener("click", (event) => {
   }
   if (action === "refresh") {
     refreshData()
+    loadPosters(true)
     toast("Refreshing data…")
   }
   if (action === "weather") loadWeather()
