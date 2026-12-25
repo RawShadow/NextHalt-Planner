@@ -33,3 +33,15 @@ Use the attached Paris print as a reference for a companion 3:1 wide travel illu
 ## Fonts and icons
 
 [DM Sans](https://fonts.google.com/specimen/DM+Sans) is used for controls, [Anton](https://fonts.google.com/specimen/Anton) for destination names, [Caveat](https://fonts.google.com/specimen/Caveat) for the greeting, and [Fraunces](https://fonts.google.com/specimen/Fraunces) for headings. They are stored locally with their licenses in the assets folder. The line icons are from [Lucide](https://lucide.dev/). The weather symbols use SVG shapes in js/weather.js.
+
+## Additional fallback posters
+
+These two posters were created with the built-in ImageGen tool using the Paris poster as a style reference. They depict imaginary journeys and are only used while loading or when city photography is unavailable. For live photos, see the linked source, creator and licence in the app footer.
+
+### assets/train.webp
+
+Create a new vintage illustration using this Paris poster as style reference. Preserve the same extra-wide 3:1 landscape aspect ratio, warm cream grainy paper fading to turquoise sky, saturated screenprint colors and orange sun. Replace all Paris landmarks and buildings with an elegant deep teal and vermilion vintage express passenger train curving toward us over an arched stone viaduct through lush pine-covered hills. All subjects must stay on the RIGHT half. Leave the left 40 percent completely empty cream paper for overlaying text. No labels, text, border or logos, no identifiable specific location. Full bleed.
+
+### assets/balloon.webp
+
+Create a new vintage illustration using this Paris poster as style reference. Preserve the same extra-wide 3:1 landscape aspect ratio, warm cream grainy paper fading to turquoise sky, saturated screenprint colors and orange sun. Replace all Paris landmarks and buildings with a warm golden sunrise over rolling green hills and a winding river with three red, saffron and cream striped hot air balloons at different distances aloft in the right half of the sky, largest at 74% width. All subjects must stay on the RIGHT half. Leave the left 40 percent completely empty cream paper for overlaying text. No labels, text, border or logos, no identifiable specific location. Full bleed.
