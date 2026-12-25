@@ -59,8 +59,9 @@ function loadWeather(index = -1) {
 function updateWeather(index) {
   if (index !== -1) return updateCompare()
   if (state.view === "dashboard") {
-    byId("weather").innerHTML = weatherCard()
-    byId("forecast").innerHTML = forecast()
+    if (byId("weather")) byId("weather").innerHTML = weatherCard()
+    if (byId("forecast")) byId("forecast").innerHTML = forecast()
+    if (byId("current")) byId("current").innerHTML = currentSummary()
   }
 }
 
@@ -126,7 +127,7 @@ function searchBox(slot, placeholder) {
   return `<form class="search" data-slot="${slot}" role="search">
     ${icon("search")}<input type="search" autocomplete="off" aria-label="${placeholder}"
       placeholder="${placeholder}" id="query-${slot}" maxlength="90">
-    ${slot === "global" ? "<kbd>/</kbd>" : ""}
+    ${slot === "global" ? `<button type="button" data-action="details" class="indicator" title="Current destination and map">${icon("map-pin")}<span>${esc(city().name)}</span></button>` : ""}
     <div class="results" id="results-${slot}" aria-live="polite" hidden></div>
   </form>`
 }

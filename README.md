@@ -16,6 +16,7 @@ The first visit opens an editable five-day Paris draft with sample activities an
 
 ## Features
 
+- Switch between **Weather**, **Itinerary**, **Budget** and **Details** below the city image. Open the menu beside the NextHalt logo for Explore, favourites, full trip tools and Settings.
 - Search for a destination and choose a matching city, region and country. Press `/` for global search and Escape to dismiss results.
 - See a city postcard on the dashboard, in saved trips, in favourites and in comparisons. Follow **Photo credit** to the original file or check the footer for the creator and licence.
 - See current temperature, apparent temperature, condition, wind, humidity, precipitation probability, sunrise and sunset. Switch between Celsius and Fahrenheit. Open a forecast day for its details and an activity shortcut.
@@ -63,13 +64,13 @@ Open-Meteo and GeoNames data are credited under [CC BY 4.0](https://creativecomm
 - **City posters** — `js/posters.js` checks candidate article coordinates against Open-Meteo, reads the image and licence metadata, then updates only elements with the matching city ID. The current tab remembers successful photos and skips duplicate requests. The refresh button retries missing photos. Only destination names and their regions are used for article searches.
 - **Storage** — `js/state.js` keeps one state object. `save` converts trips, drafts, active selection, favourites, theme and unit to JSON under `nextHalt`. `restore` checks the stored shapes and recovers valid entries. Live weather and rates are requested again. No trip details are uploaded to a database.
 - **Validation** — `js/forms.js` checks required fields, numeric amounts, dates, start/end times and activity conflicts. The converter rejects identical or missing currencies. Invalid submissions leave the modal open with feedback. Dates outside the plan extend it when adding an activity. Editing a trip's start date shifts its activities together.
-- **Responsive layout** — CSS Grid and Flexbox place the itinerary and forecast side by side on desktop. On narrow screens the menu collapses, cards stack, forecast days scroll horizontally and dialogs scroll within the viewport.
+- **Responsive layout** — The dashboard uses one section at a time. The city stays in view when switching sections. CSS Grid and Flexbox let the converter and budget stack on phones. Forecast days scroll horizontally and dialogs scroll within the viewport.
 
 ## Screenshots
 
 ![Paris dashboard](docs/dashboard.png)
 
-[Destination comparison](docs/comparison.png) · [Mobile dashboard](docs/mobile.png) · [Outdoor time](docs/time.png) · [Dark mode](docs/dark.png)
+[City artwork](docs/featured.png) · [Destination comparison](docs/comparison.png) · [Mobile dashboard](docs/mobile.png) · [Outdoor time](docs/time.png) · [Dark mode](docs/dark.png)
 
 ## Known limitations
 
@@ -77,7 +78,7 @@ Open-Meteo and GeoNames data are credited under [CC BY 4.0](https://creativecomm
 - The budget uses estimates in a single currency. Changing the budget currency relabels existing costs. Use the converter separately to calculate new values. The latest rate can be from an earlier business day. Locations without a recognised supported currency default to USD.
 - A trip shares one itinerary across stops. Use the location field for the stop. Activities cannot cross midnight. Split an overnight plan into separate dates.
 - Browser storage is local to this device, profile and site. Clearing site data removes plans. JSON export is one-way. Avoid entering private information on a shared computer.
-- Paris, Tokyo, London and New York keep their custom illustrations. Other cities use a matching photo when one is available. Some towns lack a suitable article, location data or image. A plane, train or balloon illustration appears during loading and stays if the lookup fails. These are decorative backups. Photos are cropped to fit the postcard.
+- Paris, Tokyo, London and New York each have a custom AI-generated scene. Other cities use a matching photo when one is available. Some towns lack a suitable article, location data or image. A decorative landscape based on the city ID and coordinates appears during loading and stays if the lookup fails. Photos are cropped to fit the postcard.
 - The outdoor suggestion compares hourly rain probabilities for the selected city. It skips booked times and past hours. It cannot guarantee dry weather or account for travel time between activities.
 
 ## Future improvements

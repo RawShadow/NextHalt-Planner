@@ -147,6 +147,7 @@ function exampleTrip() {
 
 const state = {
   view: "dashboard",
+  section: "weather",
   trip: exampleTrip(),
   newTrip: null,
   trips: [],

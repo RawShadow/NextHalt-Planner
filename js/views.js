@@ -86,8 +86,8 @@ function sidebar() {
       ${icon(symbol)}${title}${key === "saved" && state.trips.length ? `<small>${state.trips.length}</small>` : ""}</button>`
     })
     .join("")
-  byId("sidebar").innerHTML = `<button class="logo" data-action="nav" data-id="dashboard">
-    <img src="assets/logo.svg" alt="">Next<span>Halt</span></button>
+  byId("sidebar").innerHTML = `<div class="row"><strong class="wordmark">NextHalt</strong>
+    ${tool("menu", "Close menu", "x")}</div>
     <nav>${nav}</nav>
     <div class="favorites"><div class="row"><h3>Favourites</h3>${tool("nav", "Explore destinations", "plus", "explore")}</div>
     ${
@@ -97,21 +97,23 @@ function sidebar() {
       <img data-poster="${c.id}" src="${photo(c)}" alt="">${esc(c.name)}${icon("chevron-right")}</button>`
         )
         .join("") || "<p>Tap a heart to keep a city here.</p>"
-    }</div>
-    <img class="art" src="assets/rail.webp" alt="">`
+    }</div>`
 }
 
 function header() {
-  byId("header").innerHTML = `${tool("menu", "Menu", "menu")}
-    ${searchBox("global", "Search destinations...")}
+  byId("header").innerHTML = `<div class="topbar">
+    <div class="brand">
+      <button class="tool" data-action="menu" aria-label="Menu" aria-expanded="false" aria-controls="sidebar">${icon("menu")}</button>
+      <button class="wordmark" data-action="nav" data-id="dashboard">NextHalt</button>
+    </div>
+    ${searchBox("global", "Search destinations")}
     <div class="actions">
-      <button data-action="details" class="indicator" aria-label="Current destination and map">${icon("map-pin")}<span>${esc(city().name)}</span></button>
       ${button("nav", "Compare", "git-compare-arrows", "compare", "shortcut")}
       ${button("nav", "Saved trips", "bookmark", "saved", "shortcut")}
       <span class="separator"></span>
       ${tool("refresh", "Refresh data", "refresh-cw")}
       ${tool("theme", "Switch theme", state.theme === "light" ? "moon" : "sun")}
-    </div>`
+    </div></div>`
   updateSpinner()
 }
 
@@ -122,20 +124,15 @@ function hero() {
   return `<section class="hero">
     <div class="postcard ${size}" data-poster="${c.id}" style="background-image:url('${photo(c)}')">
       <div class="poster-title">
-        <span class="greeting">Greetings from</span>
+        <button class="country" data-action="details">${esc(c.country || c.admin1 || c.timezone)}</button>
         <h1><button data-action="details" title="Destination details">${esc(c.name)}</button></h1>
-        <button class="country" data-action="details">${icon("map-pin")}${esc(c.country || c.admin1 || c.timezone)}</button>
-        <div class="date">${icon("clock")}<span id="clock">${localTime(c)}</span><i></i><span id="today">${localTime(c, true)}</span></div>
-      </div>
-      <div class="postmark" aria-hidden="true">
-        <span>NextHalt</span>${icon("plane")}<span>${esc(c.country_code || "★")}</span>
-      </div>
-      <div class="post-actions">
-        <button class="heart" data-action="heart" aria-pressed="${favorite}" aria-label="Favourite destination">${icon("heart")}</button>
-        ${button("trip", state.trip.id ? "Edit trip" : "Save trip", state.trip.id ? "pencil" : "bookmark", "", "save")}
+        <div class="date"><span id="clock">${localTime(c)}</span><i></i><span id="today">${localTime(c, true)}</span></div>
+        <div class="post-actions">
+          ${button("trip", state.trip.id ? "Edit trip" : "Save trip", state.trip.id ? "pencil" : "bookmark", "", "save")}
+          <button class="heart" data-action="heart" aria-pressed="${favorite}" aria-label="Favourite destination">${icon("heart")}</button>
+        </div>
       </div>
     </div>
-    <div id="weather">${weatherCard()}</div>
   </section>`
 }
 
@@ -272,7 +269,7 @@ function itinerary(full = false) {
     <label>Sort by<select id="order"><option value="early">Earliest first</option>
     <option value="late" ${state.order === "late" ? "selected" : ""}>Latest first</option></select></label>
     ${button("clear", "Reset", "", "", "link")}</div>`
-        : dayTabs()
+        : dayTabs() + planForecast()
     }
     ${groups || '<p class="empty">No activities for this selection. Add one to start planning.</p>'}
     ${
@@ -379,17 +376,32 @@ function compareView() {
 }
 
 function dashboard() {
-  return `${hero()}
-    <div class="columns"><div class="stack"><div id="plan">${itinerary()}</div>
-      ${budgetCard()}
-      <section class="panel">${heading("map-pin", "Destination details")}${destinationInfo(city())}
-      ${button("details", "View map", "map")}</section></div>
-      <div class="stack"><section id="forecast" class="panel">${forecast()}</section>${converter()}</div></div>`
+  return hero() + '<section id="workspace"></section>'
 }
 
-function updatePlan() {
-  byId("plan").innerHTML = itinerary()
-  byId("forecast").innerHTML = forecast()
+// Show one part of the trip at a time. The poster stays in place.
+function updateDashboard() {
+  const sections = { weather: "Weather", itinerary: "Itinerary", budget: "Budget", details: "Details" }
+  const controls = Object.keys(sections)
+    .map(
+      (key) =>
+        `<button data-action="section" data-id="${key}" aria-pressed="${state.section === key}">${sections[key]}</button>`
+    )
+    .join("")
+  let panel
+  if (state.section === "weather") {
+    panel = `<div id="weather">${weatherCard()}</div><div id="forecast">${forecast()}</div>`
+  }
+  if (state.section === "itinerary") panel = `<div id="plan">${itinerary()}</div>`
+  if (state.section === "budget") panel = `<div class="grid">${budgetCard()}${converter()}</div>`
+  if (state.section === "details") {
+    panel = `<section class="panel location"><div class="row">${heading("map-pin", "Destination details")}
+      ${button("details", "View map", "map")}</div>${destinationInfo(city())}</section>`
+  }
+  byId("workspace").innerHTML = `<div class="section-bar">
+    <div class="sections" role="group" aria-label="Trip sections">${controls}</div>
+    ${state.section === "weather" ? units() : `<div id="current">${currentSummary()}</div>`}
+    </div>${panel}`
 }
 
 function render() {
@@ -410,6 +422,7 @@ function render() {
       <div class="row">Appearance ${button("theme", state.theme === "dark" ? "Light mode" : "Dark mode", "moon")}</div>
       <p>Trips, drafts and preferences are stored in this browser. Export a trip from Itinerary to keep a copy.</p></section>`
   byId("main").innerHTML = content
+  if (state.view === "dashboard") updateDashboard()
   loadPosters()
   document.title = pages[state.view][1] + " · NextHalt"
 }

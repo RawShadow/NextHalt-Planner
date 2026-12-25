@@ -146,6 +146,7 @@ function saveActivity(a, id) {
   if (state.date) state.date = a.date
   if (state.category) state.category = a.category
   state.planDate = a.date
+  if (state.view === "dashboard") state.section = "itinerary"
 }
 
 function saveTrip(data, id) {

@@ -55,6 +55,13 @@ function daylight(time) {
   return time ? time.slice(11, 16) : "—"
 }
 
+function currentSummary() {
+  const c = state.weather.current
+  if (!c) return ""
+  return `<button class="mini-weather" data-action="section" data-id="weather" aria-label="Current weather">
+    ${weatherIcon(c.weather_code)}${temp(c.temperature_2m)}${state.unit}</button>`
+}
+
 function weatherCard() {
   const w = state.weather
   if (w.loading) return loading("Loading weather…")
@@ -69,11 +76,11 @@ function weatherCard() {
     ["sunset", "Sunset", daylight(d.sunset[0])]
   ]
   return `<div class="now">${weatherIcon(c.weather_code)}
-      <strong>${temp(c.temperature_2m)}<sup>${state.unit}</sup></strong>
+      <strong>${temp(c.temperature_2m)}</strong>
       <div>${condition(c.weather_code)[0]}<small>Feels like ${temp(c.apparent_temperature)}</small></div>
     </div>
     <div class="metrics">${metrics
-      .map(([symbol, label, value]) => `<div>${icon(symbol)}<span>${label}</span><b>${value}</b></div>`)
+      .map(([symbol, label, value]) => `<div><span>${icon(symbol)}${label}</span><b>${value}</b></div>`)
       .join("")}</div>`
 }
 
@@ -83,35 +90,42 @@ function units() {
     .join("")}</div>`
 }
 
+function planForecast() {
+  return '<div id="forecast">' + outdoorButton() + "</div>"
+}
+
+function outdoorButton() {
+  const w = state.weather
+  if (w.loading) return loading("Checking forecast…")
+  if (w.error) return retry("Forecast unavailable.", "weather")
+  const selected = w.daily.time.indexOf(state.planDate)
+  if (selected === -1)
+    return '<small class="outdoor">This trip day falls outside the current forecast.</small>'
+  const day = pretty(state.planDate, { month: "short", day: "numeric" })
+  return button("day", "Outdoor time for " + day, "cloud-sun", selected, "link outdoor")
+}
+
 function forecast() {
+  if (state.section === "itinerary") return outdoorButton()
   const w = state.weather
   let days = ""
-  let shortcut = ""
   if (w.loading) days = loading("Loading the seven-day forecast…")
-  else if (w.error) days = retry("Forecast unavailable.", "weather")
+  else if (w.error) return ""
   else {
     const d = w.daily
-    const selected = d.time.indexOf(state.planDate)
-    if (selected !== -1) {
-      const day = pretty(state.planDate, { month: "short", day: "numeric" })
-      shortcut = button("day", "Outdoor time for " + day, "cloud-sun", selected, "link outdoor")
-    } else {
-      shortcut = '<small class="outdoor">This trip day falls outside the current forecast.</small>'
-    }
     days = `<div class="days">${d.time
       .map(
         (date, i) => `
       <button class="day" data-action="day" data-id="${i}" aria-pressed="${date === state.planDate}" title="${condition(d.weather_code[i])[0]} · ${pretty(date)}">
         <b>${i === 0 ? "Today" : pretty(date, { weekday: "short" })}</b>
         ${weatherIcon(d.weather_code[i])}
-        <span class="condition">${condition(d.weather_code[i])[0]}</span>
-        <small>${icon("droplet")} ${rain(d.precipitation_probability_max[i])}</small>
         <span class="temps"><strong>${temp(d.temperature_2m_max[i])}</strong> ${temp(d.temperature_2m_min[i])}</span>
+        <small>${icon("droplet")} ${rain(d.precipitation_probability_max[i])}</small>
       </button>`
       )
       .join("")}</div>`
   }
-  return `<div class="row">${heading("calendar-days", "7-day forecast")}${units()}</div>${days}${shortcut}`
+  return `<h2>7-day forecast</h2>${days}`
 }
 
 // Compare the higher rain probability of each pair of consecutive hours.
