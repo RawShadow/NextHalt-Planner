@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NextHalt • Travel planner</title>
+    <link rel="icon" href="assets/logo.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="assets/icons.js"></script>
+    <script defer src="js/state.js"></script>
+    <script defer src="js/weather.js"></script>
+    <script defer src="js/api.js"></script>
+    <script defer src="js/views.js"></script>
+    <script defer src="js/forms.js"></script>
+    <script defer src="js/app.js"></script>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <linearGradient id="gold" x2="0" y2="1">
+          <stop stop-color="#ffdb49" />
+          <stop offset="1" stop-color="#ff970e" />
+        </linearGradient>
+        <linearGradient id="silver" x2=".25" y2="1">
+          <stop stop-color="#fdfefe" />
+          <stop offset=".55" stop-color="#e6f0fb" />
+          <stop offset="1" stop-color="#aec8e5" />
+        </linearGradient>
+      </defs>
+    </svg>
+    <aside id="sidebar" aria-label="Main navigation"></aside>
+    <button id="shade" data-action="menu" aria-label="Close menu" hidden></button>
+    <header id="header"></header>
+    <main id="main" tabindex="-1"></main>
+    <footer>
+      Weather and places by
+      <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> &amp;
+      <a href="https://www.geonames.org/">GeoNames</a> · Rates by
+      <a href="https://frankfurter.dev/">Frankfurter</a> ·
+      <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+    </footer>
+    <dialog id="dialog" aria-labelledby="modalTitle"></dialog>
+    <div id="toast" role="status" hidden></div>
+    <noscript>Please enable JavaScript to plan your trip.</noscript>
+  </body>
+</html>

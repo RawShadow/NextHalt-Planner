@@ -1,0 +1,85 @@
+# NextHalt • Three-day viva preparation
+
+## Your 30-second introduction
+
+“NextHalt helps me choose a destination, check its weather and plan a trip within a budget. I use three free API endpoints for city search, forecasts and currency rates. I store my itinerary in the browser. A single state object connects the different screens. When I change an activity, JavaScript updates the list and recalculates my spending without reloading the page.”
+
+Practise explaining this in your own words. Open the code beside the running app and trace one example each day.
+
+## Day 1 — DOM, events and arrays
+
+1. Open `index.html`. The deferred scripts run in order after the HTML has been parsed. Find `main`, `dialog` and `toast`.
+2. Read `state` in `js/state.js`. Find the current view, current trip, list of activities and theme. Open the bottom of `js/app.js` to see how the app starts.
+3. In `js/views.js` follow `render → dashboard → itinerary → activityCard`. The current state supplies the values that go inside the HTML.
+4. Click Add activity. In `js/app.js` inspect the document click listener. A click on the plus icon bubbles upward. `closest("[data-action]")` finds its button. The action tells the listener which function to call. This is event delegation.
+5. Add an activity worth ₹500. Find `cost` and predict the new total before clicking Save.
+
+| Method | Example to explain |
+| --- | --- |
+| `map` | Turn each forecast date into a card. |
+| `filter` | Keep only activities matching the selected day and category. |
+| `find` | Locate one saved trip, activity or conflicting time slot. |
+| `sort` | Order the filtered copy by date and time. Sorting changes that copy. |
+| `reduce` | Start at zero and add each cost to the running sum. |
+
+**Practice change** — Change the starter budget in `exampleTrip`. Use a fresh browser profile to see it because already stored trips keep their own budget.
+
+**Viva question** — What is a higher-order function? A function that receives or returns a function. For example, `filter` accepts a callback that decides whether to keep an item.
+
+## Day 2 — Forms, validation and storage
+
+Read `activityForm`, `submitModal` and `saveActivity` in `js/forms.js`. Follow one submission.
+
+1. The submit listener calls `preventDefault()` to stop the browser from navigating.
+2. `FormData` reads named inputs. `Object.fromEntries` turns the pairs into an object. Most input values start as strings, so cost needs `Number`.
+3. Validate the inputs, find any conflict, then update the activities array. An edit keeps the same ID.
+4. `changed` calls `save` and `render`. The totals come from the current array so deleting an activity also updates the budget.
+
+### Draw the overlap test
+
+Suppose the first activity is 10:00–12:00. For the same date, two activities overlap when both conditions are true.
+
+```js
+newStart < oldEnd && newEnd > oldStart
+```
+
+11:00–13:00 conflicts. 12:00–13:00 is allowed. The application compares fixed-width 24-hour time strings, so 09:00 sorts before 10:00. It ignores the activity being edited.
+
+### Explain storage
+
+Open DevTools → Application → Local Storage. Find `nextHalt`. The browser stores strings. `JSON.stringify` serialises the trip data and `JSON.parse` reads it back. `try/catch` handles unreadable JSON. After a reload the app selects the last trip and fetches weather again. Duplicating a trip uses a separate JSON copy so changing one activities array leaves the other alone.
+
+**Practice change** — Add a new category in `categories` using the existing `tickets` icon. Check the activity form, filter and budget breakdown.
+
+**Viva question** — Which functions have side effects? `cost(items)` only returns a number. `save()` writes to browser storage and `render()` changes the DOM. Those changes are side effects.
+
+## Day 3 — APIs and the live demonstration
+
+Open DevTools → Network → Fetch/XHR. Type “Paris” and choose France.
+
+1. An input event starts a 350 ms timer. Typing again clears it. This is debouncing.
+2. Geocoding turns the city name into several places. The result buttons carry their indexes in `data-id`.
+3. Selecting a result starts weather and exchange-rate requests independently. The weather URL uses latitude and longitude. The currency URL uses the base and target codes.
+4. `fetch` returns a Promise. `await` pauses that async function until the Promise settles. Other events still work. `response.json()` also returns a Promise.
+5. `request` checks `response.ok` because HTTP errors such as 404 can still produce a response. Failed requests display a retry control. A newer request cancels the old one using `AbortController`.
+6. `js/weather.js` translates numeric codes and builds forecast buttons. `conversionResult` multiplies the amount by the returned rate. For example, a hypothetical rate of 0.01 EUR per INR turns ₹500 into €5.
+
+**Practice change** — Change the debounce delay to 1,000 ms, watch Network, then change it back. Switch Network to Offline, refresh the data using the app button, restore the connection and click Retry.
+
+### Two-minute demo order
+
+- Search Paris, select France, show the clock, weather and a forecast day.
+- Enter an INR amount and convert it to EUR. Point out the rate date.
+- Save the trip and add a free time slot. Try a conflicting activity to demonstrate validation.
+- Edit a cost and show the progress bar changing. Filter by category.
+- Compare Paris with London. Duplicate the trip, reopen it, switch theme and refresh.
+- Explain the limitations. Local data belongs to one browser. Weather covers the upcoming week. Expenses are estimates.
+
+### Short answers for follow-up questions
+
+- **Why vanilla JavaScript?** The site needs DOM updates, forms, arrays, timers, fetch and local storage. These are built into browsers.
+- **Why a single page?** Each navigation click changes `state.view` and redraws the workspace. The active trip stays in memory.
+- **How do you stop user text becoming HTML?** `esc` converts special characters to HTML entities. Validation messages use `textContent`.
+- **How does the local clock work?** The browser formats the current time using the destination's time zone. A timer refreshes it every 15 seconds.
+- **Why can Paris show rain and a low percentage?** The current weather code describes conditions now. The percentage is a separate daily forecast field.
+- **Which parts go beyond the basic syllabus?** Browser storage, request cancellation, native dialogs, date formatting, file export, maps and drag events. Learn the main flow first. Each of these features is isolated in a short function or listener.
