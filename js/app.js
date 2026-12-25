@@ -12,8 +12,11 @@ function changed(message) {
 }
 
 function menu(open) {
-  byId("sidebar").classList.toggle("open", open)
+  byId("sidebar").hidden = !open
   byId("shade").hidden = !open
+  document.querySelector("header [data-action=menu]")?.setAttribute("aria-expanded", open)
+  if (open) byId("sidebar").querySelector("button").focus()
+  for (const element of document.querySelectorAll("main,header,footer")) element.inert = open
 }
 
 function clearFilters() {
@@ -24,6 +27,7 @@ function clearFilters() {
 
 function navigate(view) {
   menu(false)
+  if (view === "dashboard") state.section = "weather"
   const firstCompare = view === "compare" && !state.compare.length
   if (firstCompare) {
     const second = city().id === places[2].id ? home : places[2]
@@ -119,7 +123,15 @@ document.addEventListener("click", (event) => {
   if (!target) return
   const { action, id, slot } = target.dataset
   if (action === "nav") navigate(id)
-  if (action === "menu") menu(byId("shade").hidden)
+  if (action === "menu") {
+    menu(byId("sidebar").hidden)
+    if (byId("sidebar").hidden) document.querySelector("header [data-action=menu]").focus()
+  }
+  if (action === "section") {
+    state.section = id
+    updateDashboard()
+    document.querySelector('.sections [aria-pressed="true"]').focus({ preventScroll: true })
+  }
   if (action === "close") byId("dialog").close()
   if (action === "theme") {
     state.theme = state.theme === "dark" ? "light" : "dark"
@@ -142,9 +154,10 @@ document.addEventListener("click", (event) => {
     state.planDate = id
     const fromForecast = byId("dialog").open
     if (fromForecast) byId("dialog").close()
-    updatePlan()
+    state.section = "itinerary"
+    updateDashboard()
     document.querySelector('.day-tabs [aria-pressed="true"]').focus({ preventScroll: true })
-    if (fromForecast && window.innerWidth <= 760) byId("plan").scrollIntoView({ block: "start" })
+    if (fromForecast) byId("workspace").scrollIntoView({ block: "start" })
   }
   if (action === "addDay") activityForm("", id, drySlot(id))
   if (action === "details") destinationDetails()
@@ -238,7 +251,10 @@ document.addEventListener("keydown", (event) => {
       event.preventDefault()
       hideSearch(open.closest("form").dataset.slot)
     }
-    menu(false)
+    if (!byId("sidebar").hidden) {
+      menu(false)
+      document.querySelector("header [data-action=menu]").focus()
+    }
   }
   if (event.key === "/" && !state.modal && !event.target.matches("input,textarea,select")) {
     event.preventDefault()

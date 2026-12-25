@@ -10,7 +10,7 @@ Practise explaining this in your own words. Open the code beside the running app
 
 1. Open `index.html`. The deferred scripts run in order after the HTML has been parsed. Find `main`, `dialog` and `toast`.
 2. Read `state` in `js/state.js`. Find the current view, current trip, list of activities and theme. Open the bottom of `js/app.js` to see how the app starts.
-3. In `js/views.js` follow `render → dashboard → itinerary → activityCard`. The current state supplies the values that go inside the HTML.
+3. Open the Itinerary tab. In `js/views.js` follow `updateDashboard → itinerary → activityCard`. The current state supplies the values that go inside the HTML.
 4. Click Add activity. In `js/app.js` inspect the document click listener. A click on the plus icon bubbles upward. `closest("[data-action]")` finds its button. The action tells the listener which function to call. This is event delegation.
 5. Add an activity worth ₹500. Find `cost` and predict the new total before clicking Save.
 
@@ -69,10 +69,10 @@ Open DevTools → Network → Fetch/XHR. Type “Paris” and choose France.
 ### Two-minute demo order
 
 - Search Paris, select France, show the clock, weather and a forecast day.
-- Choose Day 2 in the timetable. Show the highlighted forecast. Click **Outdoor time** and then **Use this time** to prefill an activity.
-- Enter an INR amount and convert it to EUR. Point out the rate date.
+- Choose the second forecast day and click **View this day** to open its itinerary. Click **Outdoor time** and then **Use this time** to prefill an activity.
+- Open **Budget**, enter an INR amount and convert it to EUR. Point out the rate date.
 - Save the trip and add a free time slot. Try a conflicting activity to demonstrate validation.
-- Edit a cost and show the progress bar changing. Filter by category.
+- Use **View full itinerary** to edit a cost and filter by category. Open Budget from the menu to show the updated progress bar.
 - Compare Paris with London. Duplicate the trip, reopen it, switch theme and refresh.
 - Explain the limitations. Local data belongs to one browser. Weather covers the upcoming week. Expenses are estimates.
 
@@ -95,8 +95,12 @@ Try it on paper. Three consecutive hours have rain chances of 40%, 10% and 20%. 
 
 **How do the temperature bars work?** In `temperatureRanges`, the smallest low across both cities marks the left edge and the largest high marks the right. A bar's left offset and width are simple percentages. On a scale from 10 to 30 degrees, a 15 to 25 degree day starts at 25% and spans 50%. Changing the display unit keeps those proportions.
 
-**How is the postcard built?** The picture is a local WebP background. The destination name, clock, buttons and forecast are HTML. CSS controls typography, spacing, rounded ticket cutouts and the postmark. The images do not determine the weather.
+**How do the tabs work?** Every tab has a `data-id`. The click listener reads it, sets `state.section` and calls `updateDashboard()`. This replaces the contents of `#workspace` while leaving the city banner in place. The weather request can finish on another tab, so `updateWeather` checks which elements exist before changing them.
+
+**How is the postcard built?** Paris, Tokyo, London and New York use four separate WebP files, selected by city ID. The destination name, clock and buttons are HTML. CSS adjusts the picture position on a phone so the landmark remains visible. Weather comes from Open-Meteo independently.
 
 **How does the photo change when I search?** Try Mumbai. In `js/posters.js`, `cityImage` sends the city name and possible region names to Wikipedia. The `find` callback checks that both latitude and longitude are within 0.15 degrees of the selected result. If no suitable photo matches, it tries Wikivoyage. A second lookup gets the image URL, creator and licence.
 
-**Why use a city ID?** The browser can receive a reply after you switch destinations. `displayPosters` reads each element's `data-poster` value and uses the picture saved under that ID. A slow response for Mumbai cannot replace the Jaipur poster. The same picture works for favourites and saved trips. If the API fails, the local illustration stays visible. The remainder operator in `c.id % 3` picks a consistent backup.
+**Why use a city ID?** The browser can receive a reply after you switch destinations. `displayPosters` reads each element's `data-poster` value and uses the picture saved under that ID. A slow response for Mumbai cannot replace the Jaipur poster. The same picture works for favourites and saved trips.
+
+**What if there is no photo?** The browser can draw shapes from a string of SVG markup. In `photo()`, longitude sets the colour, latitude affects height and `c.id % 180` moves the peak by 0 to 179 pixels. The same inputs give the same decorative scene every time. This works offline and needs no image generator at runtime.

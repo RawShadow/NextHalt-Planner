@@ -1,47 +1,29 @@
 # NextHalt artwork
 
-The vintage posters and railway illustration were created using the built-in ImageGen tool and compressed to WebP. They are decorative travel illustrations. The clock, forecast, destination title and controls are live HTML. The image does not show the actual weather.
+The four featured city scenes were generated independently with the built-in ImageGen tool, then compressed to WebP. These are decorative images. The live clock, weather, city name and buttons are HTML. Each picture has its own crop on smaller screens.
 
-## Poster prompts
+## Other cities
 
-The Paris illustration served as a visual reference for the other destination posters.
-
-### assets/paris.webp
-
-A spectacular extra wide 3:1 landscape vintage Paris travel poster background illustration, NO lettering absolutely no text. Gorgeous 1930s French rail lithograph with slight printed stipple grain on warm ivory stock. Elegant geometric shapes and flat layered rich inks. A brilliant vermilion orange setting sun disk to the right behind a very prominent dark petrol teal Eiffel Tower exactly at 70% width with spire fully visible, tip 8% below top. Golden and coral Haussmann houses with slate rooftops, lush dark teal trees framing on far right, stone arch bridge spanning turquoise river Seine with tiny boats and cream reflections. The right 60 percent is an incredibly beautiful detailed city illustration under a muted pale turquoise sky, elegant horizontal cream streaks of clouds and 3 tiny silhouetted birds. Very important: the LEFT 40% of whole image is empty light creamy paper negative space, blending organically into the sky through cream clouds, left side COMPLETELY plain for overlaid type added later. Landscape sweeps down to lower edge at left. Refined collectible travel poster, sophisticated bold painterly shapes and crisp details, strong depth. Full bleed to edges. NO border, NO typography, no graphics, no stamps, no words.
-
-### assets/rail.webp
-
-Square vintage railway poster illustration without any text, 1930s European rail travel, on warm light ivory paper. A stylized vermilion-orange streamlined passenger train with a cream stripe and dark petrol windows rounding a bend across an arched stone viaduct through layers of deep peacock teal evergreen pines and soft misty sage mountains, jagged snowy peaks and a flat muted golden sun in hazy distance, soaring tiny birds. Composition purposely bottom heavy: TOP 25% is empty plain warm white paper (#fffaf0), then mountain peaks, then bold iconic orange train spanning from lower left towards center-right, then bridge and trees full bleed to bottom edge. Flat color screenprint with tactile subtle ink grain and crisp bold shapes. Minimal, balanced, very readable even as a small thumbnail. No text, no typography, no logos, no frame or margins at edges.
-
-### assets/tokyo.webp
-
-Use the attached Paris print as a reference for a companion 3:1 wide travel illustration. Match the graphic style exactly, including the warm parchment negative space on left 40% fading into pale turquoise sky, screenprint textures, orange setting sun, palette and composition. Replace Paris completely with Tokyo, Japan with a large three-storey red pagoda, Mount Fuji, pink cherry blossoms and a lake. All significant landmarks are placed on the RIGHT near 70% across. Left 40% must remain completely empty light cream paper, exactly like reference, to allow for overlaying text later. Full bleed art only, no words, logos, border, no lettering.
-
-### assets/london.webp
-
-Use the attached Paris print as a reference for a companion 3:1 wide travel illustration. Match the graphic style exactly, including the warm parchment negative space on left 40% fading into pale turquoise sky, screenprint textures, orange setting sun, palette and composition. Replace Paris completely with London, UK with a prominent Big Ben clock tower, Parliament, Westminster bridge and an iconic red double decker bus beside the Thames. All significant landmarks are placed on the RIGHT near 70% across. Left 40% must remain completely empty light cream paper, exactly like reference, to allow for overlaying text later. Full bleed art only, no words, logos, border, no lettering.
-
-### assets/nyc.webp
-
-Use the attached Paris print as a reference for a companion 3:1 wide travel illustration. Match the graphic style exactly, including the warm parchment negative space on left 40% fading into pale turquoise sky, screenprint textures, orange setting sun, palette and composition. Replace Paris completely with New York City and the Statue of Liberty at right, iconic Manhattan skyline with Empire State Building and river with a tiny ferry. All significant landmarks are placed on the RIGHT near 70% across. Left 40% must remain completely empty light cream paper, exactly like reference, to allow for overlaying text later. Full bleed art only, no words, logos, border, no lettering.
-
-### assets/travel.webp
-
-Use the attached Paris print as a reference for a companion 3:1 wide travel illustration. Match the graphic style exactly, including the warm parchment negative space on left 40% fading into pale turquoise sky, screenprint textures, orange setting sun, palette and composition. Replace Paris completely with an idyllic journey in a stylized landscape, elegant vintage vermilion red and cream airliner flying toward the right high over distant mountains, lakes, pine trees and faraway shores. No identifiable landmarks or city. All significant landmarks are placed on the RIGHT near 70% across. Left 40% must remain completely empty light cream paper, exactly like reference, to allow for overlaying text later. Full bleed art only, no words, logos, border, no lettering.
+The app looks for a location-matched Wikimedia photograph, with the creator, source and licence credited in the footer. The photo is cropped to fit the available space. While waiting for a picture or if the request fails, `photo()` draws a decorative SVG landscape. Longitude sets the colour, latitude changes the height and the city ID moves the peak. These shapes are abstract and do not represent actual terrain.
 
 ## Fonts and icons
 
-[DM Sans](https://fonts.google.com/specimen/DM+Sans) is used for controls, [Anton](https://fonts.google.com/specimen/Anton) for destination names, [Caveat](https://fonts.google.com/specimen/Caveat) for the greeting, and [Fraunces](https://fonts.google.com/specimen/Fraunces) for headings. They are stored locally with their licenses in the assets folder. The line icons are from [Lucide](https://lucide.dev/). The weather symbols use SVG shapes in js/weather.js.
+[DM Sans](https://fonts.google.com/specimen/DM+Sans) and [Lucide](https://lucide.dev/) are stored locally with their [font licence](../assets/font-license.txt) and [icon licence](../assets/icons-license.txt). The NextHalt monogram and weather symbols use SVG.
 
-## Additional fallback posters
+## Image prompts
 
-These two posters were created with the built-in ImageGen tool using the Paris poster as a style reference. They depict imaginary journeys and are only used while loading or when city photography is unavailable. For live photos, see the linked source, creator and licence in the app footer.
+### [assets/paris.webp](../assets/paris.webp)
 
-### assets/train.webp
+Very wide 3:1 panoramic fine art travel PHOTOGRAPH of Paris in the soft blue, blush and apricot light of dawn. Luminous hazy romantic pastel atmosphere. Clear iconic Eiffel Tower rising at 71% of image width, its tip 9% from top, graceful complete silhouette. Gorgeous Parisian cream limestone apartments, zinc mansard roofs, ornate balconies, a few little chimneys, and a dark slate dome in foreground at far right with a rooftop view stretching across the city. Dreamy pearl white haze on the LEFT, dissolving into a soft pale peach and powder blue sky on the right. Leave the whole left 40 percent nearly white sky and extremely faint, distant, barely visible rooftop forms through the mist, essential for adding a title later. Asymmetric composition full bleed. Calm airy film photography, premium restrained minimal editorial art direction, natural texture and precise beautiful detail. No visible sun, NO disk shapes, NO graphic design elements, no text, no watermarks, no symbols, no framing.
 
-Create a new vintage illustration using this Paris poster as style reference. Preserve the same extra-wide 3:1 landscape aspect ratio, warm cream grainy paper fading to turquoise sky, saturated screenprint colors and orange sun. Replace all Paris landmarks and buildings with an elegant deep teal and vermilion vintage express passenger train curving toward us over an arched stone viaduct through lush pine-covered hills. All subjects must stay on the RIGHT half. Leave the left 40 percent completely empty cream paper for overlaying text. No labels, text, border or logos, no identifiable specific location. Full bleed.
+### [assets/tokyo.webp](../assets/tokyo.webp)
 
-### assets/balloon.webp
+Wide 3:1 panoramic Japanese travel art print. A refined, airy, contemporary Japanese watercolor and ink illustration. On the RIGHT only: the deep indigo silhouette of Tokyo Skytree reaching into pale sky, with a gentle layered blue silhouette of Mount Fuji beyond the city in the distance, a cluster of small buildings and a winding river of soft blue. A striking pink and white cherry blossom branch enters from the upper RIGHT corner and arches above the scene. A few falling petals over the river. The left 45% of the paper is left blank white with just a faint blush wash. Delicate texture and painterly edges, elegant minimal composition. No sun, no circles, no lettering, logos or border.
 
-Create a new vintage illustration using this Paris poster as style reference. Preserve the same extra-wide 3:1 landscape aspect ratio, warm cream grainy paper fading to turquoise sky, saturated screenprint colors and orange sun. Replace all Paris landmarks and buildings with a warm golden sunrise over rolling green hills and a winding river with three red, saffron and cream striped hot air balloons at different distances aloft in the right half of the sky, largest at 74% width. All subjects must stay on the RIGHT half. Leave the left 40 percent completely empty cream paper for overlaying text. No labels, text, border or logos, no identifiable specific location. Full bleed.
+### [assets/london.webp](../assets/london.webp)
+
+A gorgeous 3:1 wide cinematic panoramic photograph of London on the Thames, a crisp silver misty morning after rain. Predominantly black and white with just one vibrant red double-decker London bus side-on crossing Westminster Bridge in the lower right, its reflection in wet pavement. The iconic detailed stone silhouette of Big Ben at x=78% fully in frame, top 9% from top. Westminster Palace fading away behind it into the fog. Bridge arches sweep diagonally into the foggy distance. On the LEFT 45% of the panorama a nearly white misty grey sky and pale water devoid of detail, for a title to be added later. Elegant, quiet, high-end photographic composition, no sun, no disk, no extra graphic elements, no lettering or brands, no border.
+
+### [assets/nyc.webp](../assets/nyc.webp)
+
+Ultra wide 3:1 panoramic editorial architectural photograph of New York City in the golden late afternoon. Beautiful cinematic view from DUMBO with a dramatic perspective of the Brooklyn Bridge stone tower rising in the right third at x=80%, and its web of graceful suspension cables sweeping downwards toward the center across the East River. Beyond the bridge is a layered lower Manhattan skyline in cool smoky blue, sunlight glinting on windows in warm bronze. Intricate silhouette of the buildings and warm stone arches complement the pale blue sky. Buildings and bridge all concentrated on RIGHT side. The left 42% is bright pale mist over the river and sky, free negative space, a few soft glimmering reflections. Minimal, beautifully composed, calm and natural. No visible sun, no circle, no graphic elements, no words or logos, no border.
