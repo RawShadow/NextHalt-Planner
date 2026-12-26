@@ -49,7 +49,7 @@ function loadWeather(index = -1) {
   const error = "Weather unavailable. Check your connection."
   return request("weather" + index, url, error, (data) => {
     target.weather = data.current && data.daily?.time?.length === 7 ? data : { error }
-    showSky(c, target.weather.current)
+    showSky(c, target.weather)
     updateWeather(index)
   })
 }

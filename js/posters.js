@@ -31,29 +31,77 @@ function weatherPoster(current) {
   return current.is_day === 0 ? "night" : "sunny"
 }
 
-function photo(c) {
-  const name = cityPoster(c) || state.skies[c.id]
-  if (!name) return "assets/neutral.svg"
-  return "assets/posters/" + name + ".webp"
+// Compare local clock times in minutes, e.g. 06:30 becomes 390.
+function minutes(time) {
+  const [hours, mins] = time.split(":")
+  return Number(hours) * 60 + Number(mins)
 }
 
-// A response may arrive after the user has switched cities or tabs.
-function showSky(c, current) {
-  if (cityPoster(c)) return
-  state.skies[c.id] = weatherPoster(current)
-  document.querySelectorAll('[data-poster="' + c.id + '"]').forEach((element) => {
-    if (element.tagName === "IMG") element.src = photo(c)
-    else element.style.backgroundImage = "url(" + photo(c) + ")"
+function posterLight(sky) {
+  if (!sky) return ""
+  if (!sky.sunrise || !sky.sunset) return sky.current.is_day === 0 ? "night" : "day"
+  const clock = new Date().toLocaleTimeString("en-GB", { timeZone: sky.timezone })
+  const now = minutes(clock)
+  const rise = minutes(daylight(sky.sunrise))
+  const set = minutes(daylight(sky.sunset))
+  if (Math.abs(now - rise) <= 45) return "dawn"
+  if (Math.abs(now - set) <= 45) return "dusk"
+  return now < rise || now > set ? "night" : "day"
+}
+
+// Only local filenames from our catalogue go into the poster.
+function poster(c) {
+  return `data-poster="${c.id}" data-landmark="${cityPoster(c) || ""}"`
+}
+
+function paintPosters() {
+  document.querySelectorAll("[data-poster]").forEach((element) => {
+    const { poster, landmark } = element.dataset
+    const sky = state.skies[poster]
+    const weather = weatherPoster(sky?.current)
+    const name = landmark || weather
+    const path = name ? "assets/posters/" + name + ".webp" : "assets/neutral.svg"
+    element.style.setProperty("--picture", "url(" + path + ")")
+    // A landmark has two independent layers. Other places already have a weather picture.
+    if (landmark) {
+      element.dataset.light = posterLight(sky)
+      element.dataset.weather = weather === "night" ? "sunny" : weather
+    }
   })
 }
 
-// Fetch only the current conditions for saved cities without a picture in this session.
+function showSky(c, data) {
+  if (data.current) {
+    state.skies[c.id] = {
+      current: data.current,
+      sunrise: data.daily?.sunrise?.[0],
+      sunset: data.daily?.sunset?.[0],
+      timezone: c.timezone,
+      updated: Date.now()
+    }
+  } else {
+    delete state.skies[c.id]
+  }
+  paintPosters()
+}
+
+// Request just today's conditions for thumbnails. Reuse recent results for 15 minutes.
 function loadThumbnails(cities, refresh = false) {
   cities.forEach((c) => {
     const slot = "sky" + c.id
-    if (cityPoster(c) || state.requests[slot] || (!refresh && state.skies[c.id])) return
-    if (c.id === city().id && state.weather.loading) return
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${c.latitude}&longitude=${c.longitude}&current=temperature_2m,weather_code,is_day`
-    request(slot, url, "Background unavailable", (data) => showSky(c, data.current))
+    const cached = state.skies[c.id]
+    if (state.requests[slot] || (c.id === city().id && state.weather.loading)) return
+    if (!refresh && cached && Date.now() - cached.updated < 15 * 60 * 1000) return
+    const url =
+      `https://api.open-meteo.com/v1/forecast?latitude=${c.latitude}&longitude=${c.longitude}` +
+      "&current=temperature_2m,weather_code,is_day&daily=sunrise,sunset&forecast_days=1&timezone=auto"
+    request(slot, url, "Background unavailable", (data) => showSky(c, data))
   })
+}
+
+function loadCollection(refresh = false) {
+  loadThumbnails(
+    gallery.filter((c) => c.group === state.region),
+    refresh
+  )
 }

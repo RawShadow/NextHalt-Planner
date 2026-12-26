@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <base href="../" />
+    <title>Poster preview · NextHalt</title>
+    <link rel="icon" href="assets/logo.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="posters.css" />
+    <style>
+      main {
+        max-width: 1000px;
+        gap: 30px;
+      }
+      .choices {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+      }
+      .wordmark {
+        text-decoration: none;
+      }
+      .poster-title h1 {
+        font-weight: 600;
+        letter-spacing: -0.06em;
+      }
+      @media (max-width: 620px) {
+        .choices {
+          grid-template-columns: 1fr 1fr;
+          gap: 12px;
+        }
+        .choices label:first-child {
+          grid-column: 1/-1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="row">
+        <a class="wordmark" href="index.html">NextHalt</a><a class="link" href="index.html">Open planner →</a>
+      </div>
+      <div>
+        <h1>Poster preview</h1>
+        <p>Try different conditions here. The planner uses live weather and the destination’s local time.</p>
+      </div>
+      <div class="choices">
+        <label>Destination<select id="place"></select></label>
+        <label
+          >Local light<select id="light">
+            <option value="dawn">Dawn</option>
+            <option value="day" selected>Day</option>
+            <option value="dusk">Dusk</option>
+            <option value="night">Night</option>
+          </select></label
+        >
+        <label
+          >Weather<select id="conditions">
+            <option value="sunny">Clear</option>
+            <option value="partly">Partly cloudy</option>
+            <option value="cloudy">Overcast</option>
+            <option value="rain">Rain</option>
+            <option value="storm">Thunderstorm</option>
+            <option value="fog">Fog</option>
+            <option value="winter">Winter</option>
+          </select></label
+        >
+      </div>
+      <section class="postcard" id="preview">
+        <div class="poster-title">
+          <div class="country"></div>
+          <h1></h1>
+          <div class="date" aria-live="polite"></div>
+        </div>
+      </section>
+    </main>
+    <script src="js/destinations.js"></script>
+    <script src="js/state.js"></script>
+    <script>
+      const place = document.getElementById("place")
+      const light = document.getElementById("light")
+      const weather = document.getElementById("conditions")
+      const preview = document.getElementById("preview")
+      gallery.sort((a, b) => a.name.localeCompare(b.name))
+      gallery.forEach((c) => place.add(new Option(c.name, c.id)))
+      place.value = "1275339"
+
+      function updatePreview() {
+        const c = gallery[place.selectedIndex]
+        preview.dataset.poster = c.id
+        preview.dataset.light = light.value
+        preview.dataset.weather = weather.value
+        preview.style.setProperty("--picture", "url(assets/posters/" + c.poster + ".webp)")
+        preview.classList.toggle("medium-name", c.name.length > 6)
+        preview.classList.toggle("long-name", c.name.length > 12)
+        preview.querySelector(".country").textContent = c.country || c.timezone
+        preview.querySelector("h1").textContent = c.name
+        preview.querySelector(".date").textContent =
+          light.selectedOptions[0].text + " · " + weather.selectedOptions[0].text
+      }
+
+      document.querySelector(".choices").addEventListener("change", updatePreview)
+      updatePreview()
+    </script>
+  </body>
+</html>
