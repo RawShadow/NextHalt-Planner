@@ -18,7 +18,7 @@ The first visit opens an editable five-day Paris draft with sample activities an
 
 - Switch between **Weather**, **Itinerary**, **Budget** and **Details** below the city image. Open the menu beside the NextHalt logo for Explore, favourites, full trip tools and Settings.
 - Search for a destination and choose a matching city, region and country. Press `/` for global search and Escape to dismiss results.
-- See a city postcard on the dashboard, in saved trips, in favourites and in comparisons. Follow **Photo credit** to the original file or check the footer for the creator and licence.
+- Browse 74 AI-generated destination posters in **Explore**, including 30 locations in India. Use the region selector to switch collections. Other places show one of eight weather scenes, including a clear night sky.
 - See current temperature, apparent temperature, condition, wind, humidity, precipitation probability, sunrise and sunset. Switch between Celsius and Fahrenheit. Open a forecast day for its details and an activity shortcut.
 - Choose a trip day to see its schedule and highlight the matching forecast. **Outdoor time** looks for an available two-hour window between 08:00 and 18:00 local time. **Use this time** fills the date and hours without saving an activity until you confirm.
 - Click the city heading to see the map, local clock, time zone, coordinates, population and region.
@@ -52,7 +52,6 @@ The first visit opens an editable five-day Paris draft with sample activities an
 | [Open-Meteo Geocoding](https://open-meteo.com/en/docs/geocoding-api) and [GeoNames](https://www.geonames.org/) | City search, region, country code, coordinates, population and time zone |
 | [Open-Meteo Forecast](https://open-meteo.com/en/docs) | Current conditions, hourly rain probability and seven local forecast days |
 | [Frankfurter](https://frankfurter.dev/) | Latest reference exchange rates using the v1 endpoint |
-| [MediaWiki PageImages](https://www.mediawiki.org/wiki/API:Pageimages) and [Imageinfo](https://www.mediawiki.org/wiki/API:Imageinfo) | Find free city photographs through English Wikipedia and Wikivoyage, then load their Wikimedia thumbnails and credits |
 | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) | Map embed and map link |
 
 Open-Meteo and GeoNames data are credited under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Values are rounded for display, weather codes are labelled and temperatures can be converted to Fahrenheit. This is an educational, non-commercial project. [Artwork, icons and font credits](docs/artwork.md).
@@ -61,7 +60,7 @@ Open-Meteo and GeoNames data are credited under [CC BY 4.0](https://creativecomm
 
 - **DOM** — `index.html` provides the main containers. `js/views.js` builds the current view from state. `js/api.js` creates search buttons with `createElement` and `append`. Other lists use `map` and `join` to build HTML. Dynamic text is escaped. `js/app.js` handles clicks with `closest("[data-action]")`, so newly created buttons work without attaching listeners again.
 - **Asynchronous JavaScript** — `request` awaits `fetch` and JSON parsing, checks the HTTP status and catches failures. Weather and rate requests start independently. Each result updates its own panel. An AbortController cancels outdated requests and a 12-second timeout prevents permanent loading.
-- **City posters** — `js/posters.js` checks candidate article coordinates against Open-Meteo, reads the image and licence metadata, then updates only elements with the matching city ID. The current tab remembers successful photos and skips duplicate requests. The refresh button retries missing photos. Only destination names and their regions are used for article searches.
+- **City posters** — The gallery combines the four starters in `js/state.js` with selected Open-Meteo geocoding results in `js/destinations.js`. Search checks common aliases locally and appends distinct online results. `js/posters.js` selects a local file by city ID. Other places use the current weather code, Celsius temperature and day or night flag. Saved trips and favourites reuse the images and request missing conditions when opened.
 - **Storage** — `js/state.js` keeps one state object. `save` converts trips, drafts, active selection, favourites, theme and unit to JSON under `nextHalt`. `restore` checks the stored shapes and recovers valid entries. Live weather and rates are requested again. No trip details are uploaded to a database.
 - **Validation** — `js/forms.js` checks required fields, numeric amounts, dates, start/end times and activity conflicts. The converter rejects identical or missing currencies. Invalid submissions leave the modal open with feedback. Dates outside the plan extend it when adding an activity. Editing a trip's start date shifts its activities together.
 - **Responsive layout** — The dashboard uses one section at a time. The city stays in view when switching sections. CSS Grid and Flexbox let the converter and budget stack on phones. Forecast days scroll horizontally and dialogs scroll within the viewport.
@@ -70,15 +69,15 @@ Open-Meteo and GeoNames data are credited under [CC BY 4.0](https://creativecomm
 
 ![Paris dashboard](docs/dashboard.png)
 
-[City artwork](docs/featured.png) · [Destination comparison](docs/comparison.png) · [Mobile dashboard](docs/mobile.png) · [Outdoor time](docs/time.png) · [Dark mode](docs/dark.png)
+[Indian destinations](docs/featured.png) · [Weather backgrounds](docs/weather.png) · [Destination comparison](docs/comparison.png) · [Mobile dashboard](docs/mobile.png) · [Outdoor time](docs/time.png) · [Dark mode](docs/dark.png)
 
 ## Known limitations
 
-- Search, weather, maps and exchange rates require internet access. Forecasts cover the next seven days, even for trips scheduled further ahead. A current weather code and a daily maximum precipitation probability come from separate fields.
+- Online search, weather, maps and exchange rates require internet access. Forecasts cover the next seven days, even for trips scheduled further ahead. A current weather code and a daily maximum precipitation probability come from separate fields.
 - The budget uses estimates in a single currency. Changing the budget currency relabels existing costs. Use the converter separately to calculate new values. The latest rate can be from an earlier business day. Locations without a recognised supported currency default to USD.
 - A trip shares one itinerary across stops. Use the location field for the stop. Activities cannot cross midnight. Split an overnight plan into separate dates.
 - Browser storage is local to this device, profile and site. Clearing site data removes plans. JSON export is one-way. Avoid entering private information on a shared computer.
-- Paris, Tokyo, London and New York each have a custom AI-generated scene. Other cities use a matching photo when one is available. Some towns lack a suitable article, location data or image. A decorative landscape based on the city ID and coordinates appears during loading and stays if the lookup fails. Photos are cropped to fit the postcard.
+- The artwork is decorative. Some nearby places share a regional scene. The Goa shortcut uses Panjim for local weather. Other destinations use storm, snow, rain or fog scenes first. Dry days at 5°C or colder use winter. The remaining options are cloudy, partly cloudy, sunny and clear night. A neutral landscape appears if weather is unavailable. Search and weather details for new destinations require a connection.
 - The outdoor suggestion compares hourly rain probabilities for the selected city. It skips booked times and past hours. It cannot guarantee dry weather or account for travel time between activities.
 
 ## Future improvements

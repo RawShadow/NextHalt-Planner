@@ -1,5 +1,7 @@
 // Only trip data and preferences are saved. Weather and rates are fetched again.
 const home = {
+  group: "Europe",
+  poster: "paris",
   id: 2988507,
   name: "Paris",
   country: "France",
@@ -14,6 +16,8 @@ const places = [
   home,
   {
     id: 1850147,
+    group: "Japan",
+    poster: "tokyo",
     name: "Tokyo",
     country: "Japan",
     country_code: "JP",
@@ -25,6 +29,8 @@ const places = [
   },
   {
     id: 2643743,
+    group: "United Kingdom",
+    poster: "london",
     name: "London",
     country: "United Kingdom",
     country_code: "GB",
@@ -36,6 +42,8 @@ const places = [
   },
   {
     id: 5128581,
+    group: "United States",
+    poster: "nyc",
     name: "New York",
     country: "United States",
     country_code: "US",
@@ -46,6 +54,7 @@ const places = [
     population: 8804190
   }
 ]
+const gallery = [...places, ...destinations]
 const categories = {
   Sightseeing: "camera",
   Food: "utensils",
@@ -167,7 +176,8 @@ const state = {
   compare: [],
   search: {},
   requests: {},
-  posters: {},
+  skies: {},
+  region: "India · Highlights",
   storageError: "",
   converter: {}
 }
