@@ -1,4 +1,4 @@
-/* Three backgrounds, front to back: local light, weather tint, landmark. */
+/* Keep the photograph still. Only the weather layer moves. */
 [data-poster] {
   position: relative;
   isolation: isolate;
@@ -6,6 +6,58 @@
   background-image: var(--light, none), var(--air, none), var(--picture);
   background-size: cover;
   background-repeat: no-repeat;
+}
+[data-landmark=""] {
+  background-image: var(--picture);
+}
+
+/* Give the title room on the left of the main postcard. */
+.postcard:not([data-landmark=""]) {
+  background-image: var(--light, none), var(--air, none);
+}
+.postcard:not([data-landmark=""])::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 var(--edge, 32%);
+  z-index: -2;
+  background-image: var(--light, none), var(--air, none), var(--picture);
+  background-position: var(--focus, center);
+  background-size: cover;
+  mask-image: linear-gradient(90deg, transparent, black 33%);
+}
+@media (max-width: 680px) {
+  .postcard:not([data-landmark=""])::before {
+    left: var(--edge, 18%);
+    mask-image: linear-gradient(90deg, transparent 5%, #0003 32%, black 68%);
+  }
+  .postcard[data-landmark="seattle"]::before {
+    mask-image: linear-gradient(90deg, transparent, black 35%);
+  }
+}
+
+/* Smaller cards use the full width with a shadow under the caption. */
+.destination:not([data-landmark=""]) {
+  color: white;
+  background-image: linear-gradient(20deg, #091226d9, transparent 55%),
+    var(--light, none), var(--air, none), var(--picture);
+}
+[data-poster]:not([data-landmark=""]):not(.postcard) {
+  background-position: var(--focus, center);
+}
+
+/* Keep off-centre landmarks in frame on narrow screens. */
+[data-landmark="paris"] { --edge: 40%; --focus: left 15%; }
+[data-landmark="london"] { --focus: 88% 12%; }
+[data-landmark="mumbai"] { --focus: 80% 40%; }
+[data-landmark="seattle"] { --edge: 43%; --focus: left top; }
+[data-landmark="kyoto"], [data-landmark="edinburgh"] { --edge: 39%; --focus: left 18%; }
+[data-landmark="delhi"], [data-landmark="losangeles"], [data-landmark="agra"] {
+  --focus: 25% 14%;
+}
+[data-landmark="jaipur"], [data-landmark="hyderabad"],
+[data-landmark="bali"], [data-landmark="nyc"], [data-landmark="bangkok"],
+[data-landmark="bangalore"], [data-landmark="mysore"] {
+  --focus: center 14%;
 }
 
 [data-light="dawn"] {
@@ -15,10 +67,10 @@
   --light: linear-gradient(175deg, #9367ac88, #fa8c5e91 43%, #ffae5052 60%, #55285980);
 }
 [data-light="night"] {
-  --light: linear-gradient(112deg, #101c37 8%, #28436f 39%, #7598cb 93%);
-  background-blend-mode: multiply, normal, normal;
-  --veil: #0d1834ed;
-  --fade: #101e3bc2;
+  --light: linear-gradient(115deg, #0c1931fa 5%, #152c54ce 40%, #10275866);
+}
+[data-light="night"].postcard::before {
+  --light: linear-gradient(115deg, #1027589e, #10275866);
 }
 [data-light="night"].postcard,
 [data-light="night"].destination,
@@ -47,7 +99,7 @@
   --air: linear-gradient(#b6dcf552, transparent);
 }
 [data-weather="cloudy"] {
-  --air: linear-gradient(#6e839e85, #c2cdd747);
+  --air: linear-gradient(#6e839e61, #c2cdd721);
 }
 [data-weather="rain"] {
   --air: linear-gradient(160deg, #91abc35e, #2848688a);
@@ -55,7 +107,8 @@
 [data-weather="storm"] {
   --air: linear-gradient(160deg, #9c9ac966, #201940a6);
 }
-[data-weather="winter"] {
+[data-weather="winter"],
+[data-weather="snow"] {
   --air: linear-gradient(#badaff75, #e9f9ff6b);
 }
 [data-weather="fog"] {
@@ -67,7 +120,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  z-index: -2;
+  z-index: -1;
   pointer-events: none;
   background-position: 75% top;
   background-size: cover;
@@ -88,19 +141,11 @@
 }
 [data-weather="rain"]::after,
 [data-weather="storm"]::after,
-[data-weather="winter"]::after {
+[data-weather="snow"]::after {
   background-image: url(assets/rain.svg);
   background-size: 146px 108px;
   mask-image: linear-gradient(90deg, transparent 16%, black 58%);
   opacity: 0.83;
-}
-[data-weather="storm"]::after {
-  background-image: url(assets/rain.svg), url(assets/posters/storm.webp);
-  background-size:
-    146px 108px,
-    cover;
-  mask-image: radial-gradient(ellipse 56% 85% at 76% 0%, black, transparent);
-  opacity: 0.74;
 }
 [data-light="night"][data-weather="rain"] {
   --air: linear-gradient(#41618b4f, #7b94bb30);
@@ -108,8 +153,9 @@
 [data-light="night"][data-weather="storm"] {
   --air: linear-gradient(#46346377, #a28db329);
 }
-[data-weather="winter"]::after {
-  background-image: url(assets/flakes.svg);
+[data-weather="snow"]::after {
+  background-image: url(assets/flakes.svg), url(assets/flakes.svg);
+  background-size: 146px 108px, 100px 72px;
 }
 [data-weather="fog"]::after {
   background-image: url(assets/posters/fog.webp);
@@ -119,4 +165,55 @@
 [data-light="night"][data-weather="partly"]::after,
 [data-light="night"][data-weather="fog"]::after {
   opacity: 0.2;
+}
+
+/* Leave a static picture when the device requests reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-weather="rain"]::after,
+  [data-weather="storm"]::after {
+    animation: rain 1.6s linear infinite;
+  }
+  [data-weather="snow"]::after {
+    animation: snowfall 12s linear infinite;
+  }
+  [data-weather="cloudy"]::after,
+  [data-weather="partly"]::after,
+  [data-weather="fog"]::after {
+    inset: 0 -7%;
+    animation: drift 22s ease-in-out infinite alternate;
+  }
+  /* One soft pulse in the sky, only on the big postcard. */
+  .postcard[data-weather="storm"] .poster-title::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: url(assets/posters/storm.webp) 80% top / cover;
+    mask-image: radial-gradient(ellipse 36% 94% at 78% 10%, black, transparent);
+    animation: lightning 14s ease-out infinite;
+  }
+  /* The generic storm picture already contains a bolt. Brighten it briefly. */
+  .postcard[data-landmark=""][data-weather="storm"] .poster-title::before {
+    background: radial-gradient(ellipse at 78% 18%, #e2eaff99, transparent 42%);
+  }
+}
+
+/* Move by whole tiles so the loop joins smoothly. */
+@keyframes rain {
+  from { background-position: 146px 0; }
+  to { background-position: 0 432px; }
+}
+@keyframes snowfall {
+  from { background-position: 0 0, 0 0; }
+  50% { background-position: 12px 162px, -10px 72px; }
+  to { background-position: 0 324px, 0 144px; }
+}
+@keyframes drift {
+  from { transform: translateX(-5%); }
+  to { transform: translateX(5%); }
+}
+@keyframes lightning {
+  0%, 24%, 31%, 100% { opacity: 0; }
+  25% { opacity: 0.65; }
 }

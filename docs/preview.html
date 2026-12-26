@@ -63,7 +63,8 @@
             <option value="rain">Rain</option>
             <option value="storm">Thunderstorm</option>
             <option value="fog">Fog</option>
-            <option value="winter">Winter</option>
+            <option value="snow">Snow</option>
+            <option value="winter">Cold and dry</option>
           </select></label
         >
       </div>
@@ -74,6 +75,7 @@
           <div class="date" aria-live="polite"></div>
         </div>
       </section>
+      <a class="link" href="docs/photos.html">Photo credits</a>
     </main>
     <script src="js/destinations.js"></script>
     <script src="js/state.js"></script>
@@ -89,13 +91,15 @@
       function updatePreview() {
         const c = gallery[place.selectedIndex]
         preview.dataset.poster = c.id
+        preview.dataset.landmark = c.poster
         preview.dataset.light = light.value
         preview.dataset.weather = weather.value
         preview.style.setProperty("--picture", "url(assets/posters/" + c.poster + ".webp)")
-        preview.classList.toggle("medium-name", c.name.length > 6)
-        preview.classList.toggle("long-name", c.name.length > 12)
-        preview.querySelector(".country").textContent = c.country || c.timezone
-        preview.querySelector("h1").textContent = c.name
+        const title = c.poster === "goa" ? "Goa" : c.name
+        preview.classList.toggle("medium-name", title.length > 6)
+        preview.classList.toggle("long-name", title.length > 12)
+        preview.querySelector(".country").textContent = c.poster === "goa" ? "Panjim, India" : c.country || c.timezone
+        preview.querySelector("h1").textContent = title
         preview.querySelector(".date").textContent =
           light.selectedOptions[0].text + " · " + weather.selectedOptions[0].text
       }
