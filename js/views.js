@@ -94,7 +94,7 @@ function sidebar() {
       state.favorites
         .map(
           (c, i) => `<button class="favorite" data-action="favoriteCity" data-id="${i}">
-      <img data-poster="${c.id}" src="${photo(c)}" alt="">${esc(c.name)}${icon("chevron-right")}</button>`
+      <span ${poster(c)} aria-hidden="true"></span>${esc(c.name)}${icon("chevron-right")}</button>`
         )
         .join("") || "<p>Tap a heart to keep a city here.</p>"
     }</div>`
@@ -124,7 +124,7 @@ function hero() {
   const favorite = state.favorites.some((f) => f.id === c.id)
   const size = title.length > 12 ? "long-name" : title.length > 6 ? "medium-name" : ""
   return `<section class="hero">
-    <div class="postcard ${size}" data-poster="${c.id}" style="background-image:url('${photo(c)}')">
+    <div class="postcard ${size}" ${poster(c)}>
       <div class="poster-title">
         <button class="country" data-action="details">${esc(location)}</button>
         <h1><button data-action="details" title="Destination details">${esc(title)}</button></h1>
@@ -287,7 +287,7 @@ function savedView() {
       state.trips
         .map(
           (t) => `<section class="panel trip">
-      <img data-poster="${t.cities[0].id}" src="${photo(t.cities[0])}" alt="">
+      <div ${poster(t.cities[0])} aria-hidden="true"></div>
       <h2>${esc(t.name)}</h2><p>${t.cities.map((c) => esc(c.name)).join(" → ")}</p>
       <div class="ticket-dates"><span><small>Departs</small>${pretty(t.start)}</span>
         ${icon("plane")}<span><small>Returns</small>${pretty(t.end)}</span></div>
@@ -313,7 +313,7 @@ function posterCards() {
     .filter((c) => c.group === state.region)
     .map(
       (c) => `<button class="destination" data-action="place" data-id="${c.id}"
-      style="background-image:url('${photo(c)}')"><strong>${placeName(c)}</strong></button>`
+      ${poster(c)}><strong>${placeName(c)}</strong></button>`
     )
     .join("")
 }
@@ -364,7 +364,7 @@ function compareCard(i) {
   if (r.error) rate = retry(r.error, "compareRate", i)
   else if (r.value)
     rate = `<p>${money(state.trip.budget)} = ${money(state.trip.budget * r.value, r.to)} (${r.to})</p>`
-  return `<div class="destination" data-poster="${c.id}" style="background-image:url('${photo(c)}')"><strong>${placeName(c)}</strong></div>
+  return `<div class="destination" ${poster(c)}><strong>${placeName(c)}</strong></div>
     ${weather}${destinationInfo(c)}<h3>Trip budget equivalent</h3>${rate}`
 }
 
@@ -373,6 +373,7 @@ function updateCompare() {
   state.compare.forEach((item, i) => {
     if (byId("compare" + i)) byId("compare" + i).innerHTML = compareCard(i)
   })
+  paintPosters()
 }
 
 function compareView() {
@@ -431,9 +432,12 @@ function render() {
     content = `<h1>Settings</h1>
     <section class="panel"><div class="row">Temperature unit ${units()}</div>
       <div class="row">Appearance ${button("theme", state.theme === "dark" ? "Light mode" : "Dark mode", "moon")}</div>
+      <div class="row">Destination posters <a class="link" href="docs/preview.html" target="_blank" rel="noopener">Preview weather effects ↗</a></div>
       <p>Trips, drafts and preferences are stored in this browser. Export a trip from Itinerary to keep a copy.</p></section>`
   byId("main").innerHTML = content
   if (state.view === "dashboard") updateDashboard()
+  paintPosters()
+  if (state.view === "explore") loadCollection()
   if (state.view === "saved") loadThumbnails(state.trips.map((t) => t.cities[0]))
   document.title = pages[state.view][1] + " · NextHalt"
 }

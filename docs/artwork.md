@@ -2,7 +2,9 @@
 
 The [poster collection](../assets/posters/) includes 74 destination scenes and eight weather backgrounds. The built-in ImageGen tool created the artwork ahead of time. The site loads local WebP images and displays the clock, weather and controls as HTML. The illustrations are artistic interpretations. Open-Meteo supplies the forecast independently.
 
-[Explore India](featured.png) · [Weather scenes](weather.png)
+[Explore India](featured.png) · [Weather scenes](weather.png) · [Landmark lighting](lighting.png) · [Interactive preview](https://rawshadow.github.io/NextHalt-Planner/docs/preview.html)
+
+The 74 landmark images stay in place while CSS adds local light and weather. The effects reuse the cloud, fog and storm backgrounds and two small SVG patterns for rain and flakes. The preview uses the same stylesheet with sample settings. No extra AI generation is needed while the planner runs.
 
 ## Fonts and icons
 

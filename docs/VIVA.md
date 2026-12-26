@@ -99,10 +99,23 @@ Try it on paper. Three consecutive hours have rain chances of 40%, 10% and 20%. 
 
 **How is the postcard built?** Open Explore and choose a collection. `posterCards` uses `filter` to select places in that group and `map` to turn each one into a button. The app has 74 destination WebP files under `assets/posters`. The images were created beforehand. The clock, live conditions and buttons are HTML.
 
+### Show the same landmark in different weather
+
+Open the [interactive poster preview](https://rawshadow.github.io/NextHalt-Planner/docs/preview.html) or open `docs/preview.html` locally. Keep Mumbai selected, pick Night and switch from Clear to Thunderstorm. The preview uses sample choices and leaves your live forecast and trips alone.
+
+**A short viva answer** — “I keep one picture for each landmark. JavaScript reads the weather and compares the city's clock with sunrise and sunset. It sets two HTML attributes. CSS uses those attributes to change the lighting and add effects such as rain.”
+
+1. In `js/api.js`, `loadWeather` receives the current conditions, sunrise and sunset. `showSky` stores the values by city ID.
+2. In `js/posters.js`, `posterLight` compares times as minutes. For example, 18:30 is 1,110 minutes and 18:00 is 1,080. A difference of 30 minutes is inside the 45-minute dusk window. Sunrise works the same way for dawn.
+3. In `paintPosters`, `element.dataset.light = "night"` means the HTML gets `data-light="night"`. The second attribute, `data-weather`, might be `rain`.
+4. In `posters.css`, find `[data-light="night"]` and `[data-weather="rain"]`. CSS places a colour gradient over the original picture and draws a repeating rain pattern. The title stays above both.
+
+The clock checks the light every 15 seconds. The active view checks for fresh weather every 15 minutes while visible. The refresh button can request it sooner.
+
 **How does search handle Bangalore?** In `js/api.js`, `localMatches` treats “Bangalore” as “Bengaluru”. It shows matching entries from the gallery immediately. After the debounce delay, the Open-Meteo geocoder supplies other results. The loop skips duplicate IDs. Selecting Goa uses Panjim's coordinates, so the app labels the weather location.
 
 **Why use an ID?** Many cities share a name. In `js/posters.js`, `cityPoster` uses `find` to look up the selected ID. Paris in France has an Eiffel Tower poster. Paris in Texas uses its local weather. The `data-poster` attribute keeps a late weather response from updating another city's banner.
 
 **What if a place has no custom poster?** Search Nagpur. In `loadWeather`, Open-Meteo supplies the current weather code, Celsius temperature and day or night flag. `weatherPoster` uses conditions to choose an image. For example, code 95 means a thunderstorm. Clear conditions at 4°C use winter. Clear conditions at 20°C use sunshine during the day and stars at night. Celsius stays the same in the API response when the user switches to °F.
 
-**What if the weather request fails?** The app displays a neutral landscape and a Retry button. The forecast can be refreshed without touching the itinerary. Try switching DevTools to Offline and back. The eight scene examples in [weather.png](weather.png) are useful if the conditions stay the same throughout the demo.
+**What if the weather request fails?** The landmark stays visible without effects. Other places show a neutral landscape. The weather panel offers Retry. Try switching DevTools to Offline and back.

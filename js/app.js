@@ -144,6 +144,7 @@ document.addEventListener("click", (event) => {
   }
   if (action === "refresh") {
     refreshData()
+    if (state.view === "explore") loadCollection(true)
     if (state.view === "saved")
       loadThumbnails(
         state.trips.map((t) => t.cities[0]),
@@ -245,6 +246,8 @@ document.addEventListener("change", (event) => {
   if (id === "region") {
     state.region = value
     byId("collection").innerHTML = posterCards()
+    paintPosters()
+    loadCollection()
   }
   if (["date", "category", "order"].includes(id)) {
     state[id] = value
@@ -302,6 +305,7 @@ document.addEventListener("drop", (event) => {
 document.addEventListener("dragend", () => (state.drag = ""))
 
 setInterval(() => {
+  paintPosters()
   if (byId("clock")) {
     byId("clock").textContent = localTime(city())
     byId("today").textContent = localTime(city(), true)
@@ -310,6 +314,19 @@ setInterval(() => {
     node.textContent = localTime({ timezone: node.dataset.clock })
   })
 }, 15000)
+
+// Recheck the visible view without refreshing the page or the currency form.
+setInterval(
+  () => {
+    if (document.hidden) return
+    if (state.view === "dashboard") loadWeather()
+    if (state.view === "compare") state.compare.forEach((item, i) => loadWeather(i))
+    if (state.view === "explore") loadCollection()
+    if (state.view === "saved") loadThumbnails(state.trips.map((t) => t.cities[0]))
+    if (!byId("sidebar").hidden) loadThumbnails(state.favorites)
+  },
+  15 * 60 * 1000
+)
 
 restore()
 if (state.storageError) toast(state.storageError, 6500)
