@@ -55,9 +55,9 @@ Open DevTools → Application → Local Storage. Find `nextHalt`. The browser st
 
 ## Day 3 — APIs and the live demonstration
 
-Open DevTools → Network → Fetch/XHR. Type “Paris” and choose France.
+Open DevTools → Network → Fetch/XHR. Type “Nagpur” and choose India.
 
-1. An input event starts a 350 ms timer. Typing again clears it. This is debouncing.
+1. The input handler first checks for an exact local match. It also starts a 350 ms timer for online results. Typing again clears it. This is debouncing.
 2. Geocoding turns the city name into several places. The result buttons carry their indexes in `data-id`.
 3. Selecting a result starts weather and exchange-rate requests independently. The weather URL uses latitude and longitude. The currency URL uses the base and target codes.
 4. `fetch` returns a Promise. `await` pauses that async function until the Promise settles. Other events still work. `response.json()` also returns a Promise.
@@ -97,10 +97,12 @@ Try it on paper. Three consecutive hours have rain chances of 40%, 10% and 20%. 
 
 **How do the tabs work?** Every tab has a `data-id`. The click listener reads it, sets `state.section` and calls `updateDashboard()`. This replaces the contents of `#workspace` while leaving the city banner in place. The weather request can finish on another tab, so `updateWeather` checks which elements exist before changing them.
 
-**How is the postcard built?** Paris, Tokyo, London and New York use four separate WebP files, selected by city ID. The destination name, clock and buttons are HTML. CSS adjusts the picture position on a phone so the landmark remains visible. Weather comes from Open-Meteo independently.
+**How is the postcard built?** Open Explore and choose a collection. `posterCards` uses `filter` to select places in that group and `map` to turn each one into a button. The app has 74 destination WebP files under `assets/posters`. The images were created beforehand. The clock, live conditions and buttons are HTML.
 
-**How does the photo change when I search?** Try Mumbai. In `js/posters.js`, `cityImage` sends the city name and possible region names to Wikipedia. The `find` callback checks that both latitude and longitude are within 0.15 degrees of the selected result. If no suitable photo matches, it tries Wikivoyage. A second lookup gets the image URL, creator and licence.
+**How does search handle Bangalore?** In `js/api.js`, `localMatches` treats “Bangalore” as “Bengaluru”. It shows matching entries from the gallery immediately. After the debounce delay, the Open-Meteo geocoder supplies other results. The loop skips duplicate IDs. Selecting Goa uses Panjim's coordinates, so the app labels the weather location.
 
-**Why use a city ID?** The browser can receive a reply after you switch destinations. `displayPosters` reads each element's `data-poster` value and uses the picture saved under that ID. A slow response for Mumbai cannot replace the Jaipur poster. The same picture works for favourites and saved trips.
+**Why use an ID?** Many cities share a name. In `js/posters.js`, `cityPoster` uses `find` to look up the selected ID. Paris in France has an Eiffel Tower poster. Paris in Texas uses its local weather. The `data-poster` attribute keeps a late weather response from updating another city's banner.
 
-**What if there is no photo?** The browser can draw shapes from a string of SVG markup. In `photo()`, longitude sets the colour, latitude affects height and `c.id % 180` moves the peak by 0 to 179 pixels. The same inputs give the same decorative scene every time. This works offline and needs no image generator at runtime.
+**What if a place has no custom poster?** Search Nagpur. In `loadWeather`, Open-Meteo supplies the current weather code, Celsius temperature and day or night flag. `weatherPoster` uses conditions to choose an image. For example, code 95 means a thunderstorm. Clear conditions at 4°C use winter. Clear conditions at 20°C use sunshine during the day and stars at night. Celsius stays the same in the API response when the user switches to °F.
+
+**What if the weather request fails?** The app displays a neutral landscape and a Retry button. The forecast can be refreshed without touching the itinerary. Try switching DevTools to Offline and back. The eight scene examples in [weather.png](weather.png) are useful if the conditions stay the same throughout the demo.

@@ -65,7 +65,7 @@ function options(list, selected, placeholder) {
 }
 
 function placeName(c) {
-  return esc(c.name) + (c.country ? ", " + esc(c.country) : "")
+  return esc(c.name) + (c.country && c.country !== c.name ? ", " + esc(c.country) : "")
 }
 
 const pages = {
@@ -119,13 +119,15 @@ function header() {
 
 function hero() {
   const c = city()
+  const title = c.name === "Goa (Panjim)" ? "Goa" : c.name
+  const location = c.name === "Goa (Panjim)" ? "Panjim, India" : c.country || c.admin1 || c.timezone
   const favorite = state.favorites.some((f) => f.id === c.id)
-  const size = c.name.length > 12 ? "long-name" : c.name.length > 6 ? "medium-name" : ""
+  const size = title.length > 12 ? "long-name" : title.length > 6 ? "medium-name" : ""
   return `<section class="hero">
     <div class="postcard ${size}" data-poster="${c.id}" style="background-image:url('${photo(c)}')">
       <div class="poster-title">
-        <button class="country" data-action="details">${esc(c.country || c.admin1 || c.timezone)}</button>
-        <h1><button data-action="details" title="Destination details">${esc(c.name)}</button></h1>
+        <button class="country" data-action="details">${esc(location)}</button>
+        <h1><button data-action="details" title="Destination details">${esc(title)}</button></h1>
         <div class="date"><span id="clock">${localTime(c)}</span><i></i><span id="today">${localTime(c, true)}</span></div>
         <div class="post-actions">
           ${button("trip", state.trip.id ? "Edit trip" : "Save trip", state.trip.id ? "pencil" : "bookmark", "", "save")}
@@ -306,14 +308,24 @@ function savedView() {
     }`
 }
 
-function exploreView() {
-  return `<h1>Explore destinations</h1>${searchBox("explore", "Search by city name")}
-    <div class="grid">${places
-      .map(
-        (c, i) => `<button class="destination" data-action="place" data-id="${i}"
+function posterCards() {
+  return gallery
+    .filter((c) => c.group === state.region)
+    .map(
+      (c) => `<button class="destination" data-action="place" data-id="${c.id}"
       style="background-image:url('${photo(c)}')"><strong>${placeName(c)}</strong></button>`
-      )
-      .join("")}</div>
+    )
+    .join("")
+}
+
+function exploreView() {
+  const groups = [...new Set(destinations.map((c) => c.group))]
+  return `<div class="row wrap"><h1>Explore destinations</h1>
+    <select id="region" aria-label="Poster collection">${groups
+      .map((group) => `<option ${group === state.region ? "selected" : ""}>${group}</option>`)
+      .join("")}</select></div>
+    ${searchBox("explore", "Search by city name")}
+    <div class="grid" id="collection">${posterCards()}</div>
     <section class="panel">${heading("map-pin", city().name)}${destinationInfo(city())}${button("details", "View map", "map")}</section>`
 }
 
@@ -361,7 +373,6 @@ function updateCompare() {
   state.compare.forEach((item, i) => {
     if (byId("compare" + i)) byId("compare" + i).innerHTML = compareCard(i)
   })
-  if (state.view === "compare") loadPosters()
 }
 
 function compareView() {
@@ -423,6 +434,6 @@ function render() {
       <p>Trips, drafts and preferences are stored in this browser. Export a trip from Itinerary to keep a copy.</p></section>`
   byId("main").innerHTML = content
   if (state.view === "dashboard") updateDashboard()
-  loadPosters()
+  if (state.view === "saved") loadThumbnails(state.trips.map((t) => t.cities[0]))
   document.title = pages[state.view][1] + " · NextHalt"
 }

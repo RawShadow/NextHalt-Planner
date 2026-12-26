@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400">
+  <rect width="1200" height="400" fill="#f5f6f9"/>
+  <path d="M0 400 Q500 380 840 72 Q990 360 1200 100 V400Z" fill="#e0e5ee"/>
+  <path d="M210 400 Q770 180 880 240 T1200 80 V400Z" fill="#c7d3e1"/>
+  <path d="M420 400 Q810 390 1200 166 V400Z" fill="#9bb2c8"/>
+</svg>

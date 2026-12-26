@@ -16,6 +16,7 @@ function menu(open) {
   byId("shade").hidden = !open
   document.querySelector("header [data-action=menu]")?.setAttribute("aria-expanded", open)
   if (open) byId("sidebar").querySelector("button").focus()
+  if (open) loadThumbnails(state.favorites)
   for (const element of document.querySelectorAll("main,header,footer")) element.inert = open
 }
 
@@ -143,7 +144,11 @@ document.addEventListener("click", (event) => {
   }
   if (action === "refresh") {
     refreshData()
-    loadPosters(true)
+    if (state.view === "saved")
+      loadThumbnails(
+        state.trips.map((t) => t.cities[0]),
+        true
+      )
     toast("Refreshing data…")
   }
   if (action === "weather") loadWeather()
@@ -163,7 +168,7 @@ document.addEventListener("click", (event) => {
   if (action === "details") destinationDetails()
   if (action === "heart") favorite()
   if (action === "favoriteCity") visit(state.favorites[id])
-  if (action === "place") visit(places[id])
+  if (action === "place") visit(gallery.find((c) => c.id === Number(id)))
   if (action === "choose") choose(slot, Number(id))
   if (action === "search") searchCities(id, 0)
   if (action === "convert") convert()
@@ -237,6 +242,10 @@ document.addEventListener("input", (event) => {
 
 document.addEventListener("change", (event) => {
   const { id, value } = event.target
+  if (id === "region") {
+    state.region = value
+    byId("collection").innerHTML = posterCards()
+  }
   if (["date", "category", "order"].includes(id)) {
     state[id] = value
     render()
