@@ -467,9 +467,6 @@ nav small,
   border-radius: 25px;
   padding: 10px 20px;
 }
-#collection .destination {
-  background-position: 78% center;
-}
 
 .postcard {
   position: relative;
@@ -791,16 +788,14 @@ nav small,
   overflow: hidden;
   color: #171719;
 }
-.destination:before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(90deg, var(--veil, #f9f9fbd9), transparent 70%);
+.destination[data-landmark=""] strong {
+  background: #ffffffd9;
+  padding: 4px 10px;
+  border-radius: 8px;
 }
 .destination strong {
   letter-spacing: -0.035em;
-  max-width: 56%;
+  max-width: 95%;
 }
 .trip [data-poster] {
   background-position: 80% center;
@@ -1086,8 +1081,9 @@ button.destination:hover {
 .comparison .now {
   flex-wrap: wrap;
 }
+.destination,
 .comparison .destination {
-  height: 165px;
+  height: 196px;
 }
 .panel > .row + .row:not(.amounts) {
   margin: 20px 0;
@@ -1223,19 +1219,6 @@ iframe {
   .postcard {
     background-position: 65% top;
   }
-  /* Keep Skytree, the bus and the Brooklyn Bridge in view on narrow screens. */
-  .postcard[data-poster="1275339"],
-  .postcard[data-poster="1258128"],
-  .postcard[data-poster="1850147"] {
-    background-position: 90% top;
-  }
-  .postcard[data-poster="2643743"] {
-    background-position: 88% top;
-  }
-  .postcard[data-poster="1260607"],
-  .postcard[data-poster="5128581"] {
-    background-position: 94% top;
-  }
 }
 @media (max-width: 820px) {
   .grid {
@@ -1338,7 +1321,7 @@ iframe {
     padding: 28px 6%;
     background-position: 70% top;
   }
-  .postcard:before {
+  .postcard[data-landmark=""]:before {
     content: "";
     position: absolute;
     inset: 0;

@@ -22,12 +22,12 @@ function weatherPoster(current) {
   if (!current || current.weather_code == null) return ""
   const type = condition(current.weather_code)[1]
   if (type === "storm") return "storm"
-  if (type === "snow") return "winter"
+  if (type === "snow") return "snow"
   if (type === "rain" || type === "showers") return "rain"
   if (type === "fog") return "fog"
-  if (current.temperature_2m != null && current.temperature_2m <= 5) return "winter"
   if (type === "cloud") return "cloudy"
   if (current.weather_code === 2) return "partly"
+  if (current.temperature_2m != null && current.temperature_2m <= 5) return "winter"
   return current.is_day === 0 ? "night" : "sunny"
 }
 
@@ -59,14 +59,12 @@ function paintPosters() {
     const { poster, landmark } = element.dataset
     const sky = state.skies[poster]
     const weather = weatherPoster(sky?.current)
-    const name = landmark || weather
+    // Dry cold and snowfall share a winter background. Only snow gets falling flakes.
+    const name = landmark || (weather === "snow" ? "winter" : weather)
     const path = name ? "assets/posters/" + name + ".webp" : "assets/neutral.svg"
     element.style.setProperty("--picture", "url(" + path + ")")
-    // A landmark has two independent layers. Other places already have a weather picture.
-    if (landmark) {
-      element.dataset.light = posterLight(sky)
-      element.dataset.weather = weather === "night" ? "sunny" : weather
-    }
+    element.dataset.light = landmark ? posterLight(sky) : ""
+    element.dataset.weather = weather === "night" ? "sunny" : weather
   })
 }
 

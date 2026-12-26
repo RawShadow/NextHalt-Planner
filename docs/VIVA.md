@@ -97,13 +97,13 @@ Try it on paper. Three consecutive hours have rain chances of 40%, 10% and 20%. 
 
 **How do the tabs work?** Every tab has a `data-id`. The click listener reads it, sets `state.section` and calls `updateDashboard()`. This replaces the contents of `#workspace` while leaving the city banner in place. The weather request can finish on another tab, so `updateWeather` checks which elements exist before changing them.
 
-**How is the postcard built?** Open Explore and choose a collection. `posterCards` uses `filter` to select places in that group and `map` to turn each one into a button. The app has 74 destination WebP files under `assets/posters`. The images were created beforehand. The clock, live conditions and buttons are HTML.
+**How is the postcard built?** Open Explore and choose a collection. `posterCards` uses `filter` to select places in that group and `map` to turn each one into a button. The app stores 74 [credited photographs](https://rawshadow.github.io/NextHalt-Planner/docs/photos.html) from Wikimedia Commons as local WebP files under `assets/posters`. The clock, live conditions and buttons are HTML.
 
 ### Show the same landmark in different weather
 
 Open the [interactive poster preview](https://rawshadow.github.io/NextHalt-Planner/docs/preview.html) or open `docs/preview.html` locally. Keep Mumbai selected, pick Night and switch from Clear to Thunderstorm. The preview uses sample choices and leaves your live forecast and trips alone.
 
-**A short viva answer** — “I keep one picture for each landmark. JavaScript reads the weather and compares the city's clock with sunrise and sunset. It sets two HTML attributes. CSS uses those attributes to change the lighting and add effects such as rain.”
+**A short viva answer** — “JavaScript reads the weather code and sets a data attribute on the poster. For rain, CSS puts a repeating pattern of drops over the photo. Keyframes move that pattern down and to the left. The browser repeats the animation while the photo stays still.”
 
 1. In `js/api.js`, `loadWeather` receives the current conditions, sunrise and sunset. `showSky` stores the values by city ID.
 2. In `js/posters.js`, `posterLight` compares times as minutes. For example, 18:30 is 1,110 minutes and 18:00 is 1,080. A difference of 30 minutes is inside the 45-minute dusk window. Sunrise works the same way for dawn.
@@ -111,6 +111,14 @@ Open the [interactive poster preview](https://rawshadow.github.io/NextHalt-Plann
 4. In `posters.css`, find `[data-light="night"]` and `[data-weather="rain"]`. CSS places a colour gradient over the original picture and draws a repeating rain pattern. The title stays above both.
 
 The clock checks the light every 15 seconds. The active view checks for fresh weather every 15 minutes while visible. The refresh button can request it sooner.
+
+### Explain the animation in one minute
+
+1. Select **Rain** in the preview. Inspect the poster in DevTools and find `data-weather="rain"`. In the live app, weather code 63 produces the same attribute.
+2. In `posters.css`, `::after` adds a decorative layer without creating a separate HTML element for every drop. The rule `animation: rain 1.6s linear infinite` names the keyframes, sets the duration, keeps the speed constant and repeats the cycle.
+3. Find `@keyframes rain`. The tile is 146 pixels wide and 108 pixels high. It moves one tile left and four tiles down (432 pixels). The end looks like the start, so there is no jump.
+4. Switch to **Snow**, then **Cold and dry**. Snow uses two sizes of flakes that drift down at different speeds. A cold temperature alone never starts snowfall.
+5. Choose **Thunderstorm** and wait about four seconds. The sky lights up once per 14-second cycle on the large poster. Clouds and fog use a slow sideways movement. The device's reduced-motion preference disables the animations.
 
 **How does search handle Bangalore?** In `js/api.js`, `localMatches` treats “Bangalore” as “Bengaluru”. It shows matching entries from the gallery immediately. After the debounce delay, the Open-Meteo geocoder supplies other results. The loop skips duplicate IDs. Selecting Goa uses Panjim's coordinates, so the app labels the weather location.
 
