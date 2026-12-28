@@ -46,8 +46,8 @@
 }
 
 /* Keep off-centre landmarks in frame on narrow screens. */
-[data-landmark="paris"] { --edge: 40%; --focus: left 15%; }
-[data-landmark="london"] { --focus: 88% 12%; }
+[data-landmark="paris"] { --edge: 40%; --focus: left 5%; }
+[data-landmark="london"] { --focus: 88% top; }
 [data-landmark="mumbai"] { --focus: 80% 40%; }
 [data-landmark="seattle"] { --edge: 43%; --focus: left top; }
 [data-landmark="kyoto"], [data-landmark="edinburgh"] { --edge: 39%; --focus: left 18%; }

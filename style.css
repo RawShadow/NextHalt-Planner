@@ -230,7 +230,7 @@ h2 .icon {
 .topbar,
 main,
 footer {
-  width: min(1120px, 92%);
+  width: 89%;
   margin: auto;
 }
 main {
@@ -489,6 +489,12 @@ nav small,
   align-items: center;
   padding: 38px 5.5%;
   border-radius: 28px;
+}
+/* Keep the skyline in frame as the poster widens on large screens. */
+@media (min-width: 1500px) {
+  .postcard {
+    min-height: 25vw;
+  }
 }
 .postcard button:hover {
   color: inherit;
@@ -1092,7 +1098,7 @@ button.destination:hover {
 }
 .destination,
 .comparison .destination {
-  height: 196px;
+  height: max(196px, 15vw);
 }
 .panel > .row + .row:not(.amounts) {
   margin: 20px 0;
@@ -1194,6 +1200,11 @@ iframe {
   max-width: 36%;
 }
 @media (max-width: 1000px) {
+  .topbar,
+  main,
+  footer {
+    width: 92%;
+  }
   .shortcut {
     font-size: 0;
     gap: 0;
