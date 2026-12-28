@@ -1,6 +1,8 @@
 # NextHalt artwork
 
-All 74 destination posters use real photographs. See the [photo credits](photos.html) for thumbnails, authors, source pages and individual licences. Each photo is stored as a local WebP. NextHalt uses CSS to frame the subject, fade one edge behind the title and add light and weather. The same photo licences apply to the photos in the screenshots.
+The 74 built-in destination posters use real photographs. See the [photo credits](photos.html) for thumbnails, authors, source pages and individual licences. Each photo is stored as a local WebP. NextHalt uses CSS to frame the subject, fade one edge behind the title and add light and weather. The same photo licences apply to the photos in the screenshots.
+
+For other places, the app uses [Wikimedia GeoSearch](https://www.mediawiki.org/wiki/API:Geosearch) to find photos near the selected coordinates. Expand **Wikimedia photos viewed this session** in the planner footer for the source, author and licence of each online photo. Each cropped and weather-treated photo retains its original licence.
 
 [Explore India](featured.png) · [Weather scenes](weather.png) · [Landmark lighting](lighting.png) · [Interactive preview](https://rawshadow.github.io/NextHalt-Planner/docs/preview.html)
 
@@ -12,7 +14,7 @@ The city stays still. CSS moves repeating SVG patterns for rain and snow. Cloud 
 
 ## Weather scenes
 
-ImageGen created eight generic scenes for places outside the collection. Some of the skies also supply weather layers on the photographs. The app needs no image service or API key.
+ImageGen created eight generic scenes for places without an available photo. Some of the skies also supply weather layers on the photographs. The app needs no API key.
 
 Each set used this shared prompt followed by its four numbered descriptions. The four strips were exported separately so the browser can fetch only the pictures on screen.
 

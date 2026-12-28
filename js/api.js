@@ -38,6 +38,7 @@ function loadWeather(index = -1) {
   const comparing = index !== -1
   const target = comparing ? state.compare[index] : state
   const c = comparing ? target.city : city()
+  loadCityPhoto(c)
   const url =
     `https://api.open-meteo.com/v1/forecast?latitude=${c.latitude}&longitude=${c.longitude}` +
     (comparing ? "" : "&hourly=precipitation_probability") +

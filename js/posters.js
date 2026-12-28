@@ -1,20 +1,7 @@
-// Match the selected place by ID so Paris, Texas never gets the Eiffel Tower.
+// Only an exact city ID gets a built-in photograph.
 function cityPoster(c) {
   const match = gallery.find((place) => place.id === c.id)
-  if (match) return match.poster
-  if (c.country_code === "IN" && c.admin1 === "Goa") return "goa"
-  if (c.country_code === "ID" && c.admin1 === "Bali") return "bali"
-  if (c.country_code === "JP" && c.admin1 === "Okinawa") return "okinawa"
-  // Related locations such as New Delhi share the area's landmark.
-  const nearby = {
-    1261481: "delhi",
-    252920: "santorini",
-    1151249: "phuket",
-    1282027: "maldives",
-    1880251: "singapore",
-    1819730: "hongkong"
-  }
-  return nearby[c.id]
+  return match?.poster
 }
 
 // Open-Meteo sends Celsius regardless of the user's display setting.
@@ -56,14 +43,19 @@ function poster(c) {
 
 function paintPosters() {
   document.querySelectorAll("[data-poster]").forEach((element) => {
-    const { poster, landmark } = element.dataset
+    const { poster } = element.dataset
     const sky = state.skies[poster]
     const weather = weatherPoster(sky?.current)
-    // Dry cold and snowfall share a winter background. Only snow gets falling flakes.
-    const name = landmark || (weather === "snow" ? "winter" : weather)
-    const path = name ? "assets/posters/" + name + ".webp" : "assets/neutral.svg"
-    element.style.setProperty("--picture", "url(" + path + ")")
-    element.dataset.light = landmark ? posterLight(sky) : ""
+    let path = state.photos[poster]?.url
+    if (path) {
+      element.dataset.landmark = "online"
+    } else {
+      // Dry cold and snowfall share a winter background. Only snow gets falling flakes.
+      const name = element.dataset.landmark || (weather === "snow" ? "winter" : weather)
+      path = name ? "assets/posters/" + name + ".webp" : "assets/neutral.svg"
+    }
+    element.style.setProperty("--picture", 'url("' + path + '")')
+    element.dataset.light = element.dataset.landmark ? posterLight(sky) : ""
     element.dataset.weather = weather === "night" ? "sunny" : weather
   })
 }
@@ -86,6 +78,7 @@ function showSky(c, data) {
 // Request just today's conditions for thumbnails. Reuse recent results for 15 minutes.
 function loadThumbnails(cities, refresh = false) {
   cities.forEach((c) => {
+    loadCityPhoto(c)
     const slot = "sky" + c.id
     const cached = state.skies[c.id]
     if (state.requests[slot] || (c.id === city().id && state.weather.loading)) return

@@ -177,6 +177,7 @@ const state = {
   search: {},
   requests: {},
   skies: {},
+  photos: {},
   region: "India · Highlights",
   storageError: "",
   converter: {}
